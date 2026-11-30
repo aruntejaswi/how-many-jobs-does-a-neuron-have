@@ -1,0 +1,15 @@
+width128_s0: 127/128 live neurons; job counts [0, 88, 31, 6, 1] (index = jobs); mean jobs 1.40 (bent 1.17); mean label count 3.72
+width128_s1: 124/128 live neurons; job counts [0, 79, 35, 6, 2] (index = jobs); mean jobs 1.49 (bent 1.22); mean label count 3.77
+width128_s2: 123/128 live neurons; job counts [0, 83, 33, 5, 1] (index = jobs); mean jobs 1.42 (bent 1.20); mean label count 3.53
+width64_s0: 62/64 live neurons; job counts [0, 55, 7, 0, 0] (index = jobs); mean jobs 1.11 (bent 1.05); mean label count 3.74
+width64_s1: 62/64 live neurons; job counts [0, 48, 10, 4, 0] (index = jobs); mean jobs 1.29 (bent 1.11); mean label count 3.68
+width64_s2: 63/64 live neurons; job counts [0, 57, 6, 0, 0] (index = jobs); mean jobs 1.10 (bent 1.00); mean label count 3.73
+width32_s0: 32/32 live neurons; job counts [0, 31, 1, 0, 0] (index = jobs); mean jobs 1.03 (bent 1.00); mean label count 3.72
+width32_s1: 30/32 live neurons; job counts [0, 25, 5, 0, 0] (index = jobs); mean jobs 1.17 (bent 1.07); mean label count 3.60
+width32_s2: 32/32 live neurons; job counts [0, 23, 6, 3, 0] (index = jobs); mean jobs 1.38 (bent 1.22); mean label count 4.69
+width16_s0: 13/16 live neurons; job counts [0, 13, 0, 0, 0] (index = jobs); mean jobs 1.00 (bent 1.00); mean label count 5.31
+width16_s1: 15/16 live neurons; job counts [0, 13, 2, 0, 0] (index = jobs); mean jobs 1.13 (bent 1.07); mean label count 5.07
+width16_s2: 16/16 live neurons; job counts [0, 15, 1, 0, 0] (index = jobs); mean jobs 1.06 (bent 1.06); mean label count 5.62
+width8_s0: 5/8 live neurons; job counts [0, 5, 0, 0, 0] (index = jobs); mean jobs 1.00 (bent 1.00); mean label count 6.20
+width8_s1: 8/8 live neurons; job counts [0, 8, 0, 0, 0] (index = jobs); mean jobs 1.00 (bent 1.00); mean label count 4.38
+width8_s2: 8/8 live neurons; job counts [0, 7, 1, 0, 0] (index = jobs); mean jobs 1.12 (bent 1.12); mean label count 5.62

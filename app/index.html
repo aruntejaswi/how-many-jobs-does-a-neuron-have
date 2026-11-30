@@ -1,0 +1,1822 @@
+<title>Neuron Microscope</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a lab bench. Station tabs across the top, each station = controls + specimen views in a two-column grid that stacks on phones.
+   Palette borrows from histology stains: eosin (pink) marks positive / firing, hematoxylin (violet-blue) marks negative / inhibiting. */
+:root {
+  --bg: #f4f3f6;
+  --panel: #ffffff;
+  --ink: #1b1726;
+  --muted: #625c72;
+  --line: #dedbe6;
+  --pos: #c8336e;
+  --neg: #3d4fb3;
+  --pos-soft: #f8e1ea;
+  --ok: #2f7d55;
+  --specimen: #0d0b12;
+  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131119; --panel: #1c1924; --ink: #ece9f3; --muted: #a39db3; --line: #332e40;
+    --pos: #ff6a9e; --neg: #7f8fff; --pos-soft: #3a2030; --ok: #5fcf93; --specimen: #000000;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #131119; --panel: #1c1924; --ink: #ece9f3; --muted: #a39db3; --line: #332e40;
+  --pos: #ff6a9e; --neg: #7f8fff; --pos-soft: #3a2030; --ok: #5fcf93; --specimen: #000000;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 48px;
+}
+.wrap { max-width: 1180px; margin: 0 auto; }
+header.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; padding-block: 22px 10px; }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(26px, 4vw, 36px); letter-spacing: -0.02em; margin: 0; }
+h1 .dot { color: var(--pos); }
+.tagline { color: var(--muted); margin: 0; }
+nav.tabs {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg);
+  display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--line); padding-block: 6px 0; scrollbar-width: none;
+}
+nav.tabs button {
+  font: 500 14px var(--font-body); color: var(--muted); background: none; border: 0; border-bottom: 3px solid transparent;
+  padding: 8px 12px 9px; cursor: pointer; white-space: nowrap; display: flex; gap: 7px; align-items: baseline;
+}
+nav.tabs button .n { font-family: var(--font-mono); font-size: 12px; }
+nav.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--pos); }
+nav.tabs button:hover { color: var(--ink); }
+:focus-visible { outline: 2px solid var(--pos); outline-offset: 2px; border-radius: 3px; }
+section.station { padding-block: 22px 0; }
+h2 { font-family: var(--font-display); font-weight: 700; font-size: 26px; letter-spacing: -0.01em; margin: 0 0 6px; text-wrap: balance; }
+h3 { font-family: var(--font-display); font-weight: 500; font-size: 18px; margin: 0 0 8px; text-wrap: balance; }
+.lede { max-width: 68ch; color: var(--ink); margin: 0 0 18px; }
+.lede em { font-style: normal; background: var(--pos-soft); padding: 0 3px; border-radius: 3px; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 820px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; }
+.stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.label { font: 500 11px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+p { margin: 0 0 10px; }
+button.btn, select, input[type="number"] {
+  font: 500 14px var(--font-body); color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 7px; padding: 6px 12px; cursor: pointer;
+}
+input[type="number"] { width: 72px; cursor: text; font-family: var(--font-mono); }
+button.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+button.btn:hover { border-color: var(--muted); }
+button.btn:disabled { opacity: 0.5; cursor: default; }
+.chip { font: 500 13px var(--font-mono); border: 1px solid var(--line); border-radius: 999px; padding: 3px 11px; background: var(--panel); color: var(--ink); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.pill { display: inline-block; font: 500 12px var(--font-mono); padding: 2px 9px; border-radius: 999px; background: var(--pos-soft); color: var(--pos); }
+.pill.dead { background: var(--line); color: var(--muted); }
+.pill.good { background: transparent; border: 1px solid var(--ok); color: var(--ok); }
+label.tog { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+input[type="range"] { width: 100%; accent-color: var(--pos); }
+textarea { width: 100%; min-height: 64px; font: 14px var(--font-body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 8px; resize: vertical; }
+canvas.px { image-rendering: pixelated; display: block; border-radius: 4px; background: var(--specimen); }
+.thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; }
+.thumb { display: flex; flex-direction: column; align-items: center; gap: 2px; font: 11px var(--font-mono); color: var(--muted); }
+.thumb canvas { width: 100%; aspect-ratio: 1; max-width: 100%; }
+/* neuron grid */
+.cells { display: grid; gap: 3px; }
+.cells.g64 { grid-template-columns: repeat(16, minmax(0, 1fr)); }
+.cells.g10 { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+.cell { aspect-ratio: 1; border-radius: 3px; border: 1px solid var(--line); cursor: pointer; padding: 0; font: 500 10px var(--font-mono); color: var(--ink); background: var(--panel); }
+.cell.sel { outline: 2px solid var(--ink); outline-offset: 1px; }
+.pad-wrap { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+#pad, #pad5 { width: 196px; height: 196px; touch-action: none; cursor: crosshair; border-radius: 8px; background: #000; }
+.pred { font-family: var(--font-display); font-size: 44px; font-weight: 700; line-height: 1; }
+.probs { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; align-items: end; height: 46px; margin-top: 6px; }
+.probs div { background: var(--pos); border-radius: 2px 2px 0 0; min-height: 1px; }
+.problabels { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; font: 11px var(--font-mono); color: var(--muted); text-align: center; }
+.inspector-head { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; }
+.views { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 520px) { .views { grid-template-columns: minmax(0, 1fr); } }
+.weightbox canvas { width: 100%; max-width: 150px; aspect-ratio: 1; }
+svg text { fill: var(--muted); font-family: var(--font-mono); font-size: 11px; }
+svg .bar { fill: var(--pos); }
+svg .bar.negv { fill: var(--neg); }
+svg .axis { stroke: var(--line); }
+details.check { border-top: 1px solid var(--line); padding-block: 10px; }
+details.check summary { cursor: pointer; font-weight: 500; }
+details.check p { margin: 8px 0 0; color: var(--muted); max-width: 68ch; }
+.checks { margin-top: 22px; }
+.fvpair { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 560px) { .fvpair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.fvpair figure { margin: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fvpair canvas { width: 100%; aspect-ratio: 1; }
+.meter { display: grid; grid-template-columns: 130px minmax(0, 1fr) 54px; gap: 8px; align-items: center; font-size: 13px; }
+.meter .track { height: 10px; background: var(--bg); border-radius: 5px; overflow: hidden; border: 1px solid var(--line); }
+.meter .fill { height: 100%; background: var(--pos); }
+.meter .fill.real { background: var(--ok); }
+#toyCanvas { width: 100%; max-width: 440px; aspect-ratio: 1; display: block; margin: 0 auto; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 14px; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; font-family: var(--font-mono); }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font: 500 11px var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+td.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.ncard { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ncard .top { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; align-items: center; }
+.ncard .top canvas { width: 64px; height: 64px; }
+.progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.progress div { height: 100%; width: 0; background: var(--pos); transition: width 0.1s; }
+.path { display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.step .num { font: 700 22px var(--font-display); color: var(--pos); }
+.step a { color: var(--ink); }
+.gloss { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px 20px; }
+.gloss dt { font-weight: 600; } .gloss dd { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+.gloss div { padding-block: 8px; border-top: 1px solid var(--line); }
+.loading { padding: 40px 0; color: var(--muted); }
+/* guides: how to read each screen, and a step-by-step tour */
+.guide { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; margin: 0 0 20px; }
+@media (max-width: 820px) { .guide { grid-template-columns: minmax(0, 1fr); } }
+.guide details { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; min-width: 0; }
+.guide details.tour { background: var(--pos-soft); border-color: transparent; }
+.guide summary { cursor: pointer; font: 500 16px var(--font-display); padding-block: 2px; }
+.guide dl { display: grid; gap: 10px; margin: 10px 0 2px; }
+.guide dt { font-weight: 600; font-size: 14px; }
+.guide dd { margin: 2px 0 0; font-size: 14px; color: var(--muted); max-width: 70ch; }
+.guide ol { margin: 10px 0 2px; padding-left: 20px; display: grid; gap: 10px; font-size: 14px; }
+.guide ol li::marker { font-family: var(--font-mono); color: var(--pos); font-weight: 500; }
+.guide .see { display: block; color: var(--muted); margin-top: 2px; }
+.swatch { display: inline-block; width: 11px; height: 11px; border-radius: 2px; vertical-align: -1px; margin-right: 3px; }
+.netfig { overflow-x: auto; }
+.netfig svg { display: block; width: 100%; min-width: 460px; max-width: 640px; height: auto; }
+.netfig .edge { stroke: var(--line); stroke-width: 1; }
+.netfig .node { fill: var(--panel); stroke: var(--muted); stroke-width: 1.2; }
+.netfig .node.hot { fill: var(--pos); stroke: var(--pos); }
+.netfig text { fill: var(--muted); font-family: var(--font-mono); font-size: 11px; }
+.netfig text.head { fill: var(--ink); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+/* station 5 */
+h3.part { margin: 30px 0 4px; display: flex; gap: 10px; align-items: baseline; font-size: 21px; }
+h3.part .tag { font: 500 13px var(--font-mono); color: var(--bg); background: var(--ink); border-radius: 5px; padding: 1px 7px; }
+p.partlede { max-width: 72ch; color: var(--muted); margin: 0 0 12px; }
+.cell.static { cursor: default; }
+.cell.on { background: var(--ink); border-color: var(--ink); }
+.cell.flip { background: var(--pos); border-color: var(--pos); }
+.cell.ko { background: var(--neg); border-color: var(--neg); color: #fff; }
+.cell.idle { opacity: 0.35; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); }
+.legend .swatch.cellsw { border: 1px solid var(--line); }
+.gainstrip { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
+@media (max-width: 560px) { .gainstrip { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.gain { border: 2px solid transparent; border-radius: 7px; padding: 2px; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; font: 500 12px var(--font-mono); color: var(--muted); min-width: 0; }
+.gain canvas { width: 100%; aspect-ratio: 1; max-width: 100%; }
+.gain[aria-pressed="true"] { border-color: var(--pos); color: var(--ink); }
+.ranklist { display: grid; gap: 4px; }
+.rankrow { display: grid; grid-template-columns: 74px minmax(0, 1fr) 52px; gap: 8px; align-items: center; font-size: 13px; background: none; border: 0; padding: 3px 0; color: var(--ink); cursor: pointer; text-align: left; font-family: var(--font-body); }
+.rankrow .track { height: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 5px; overflow: hidden; }
+.rankrow .fill { height: 100%; background: var(--pos); }
+.rankrow .fill.neg { background: var(--neg); }
+.rankrow:hover .track { border-color: var(--muted); }
+svg .gridl { stroke: var(--line); stroke-width: 1; }
+svg .kink { stroke: var(--muted); stroke-width: 1; }
+svg .cursor { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 4 3; }
+svg .line { fill: none; stroke: var(--muted); stroke-width: 1.2; opacity: 0.35; }
+svg .line.a { stroke: var(--pos); stroke-width: 2.4; opacity: 1; }
+svg .line.b { stroke: var(--neg); stroke-width: 2.4; opacity: 1; }
+svg .uc { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+svg .pole1 { stroke: var(--neg); stroke-width: 3; fill: none; }
+svg .pole2 { stroke: var(--pos); stroke-width: 3; fill: none; }
+#bowl { width: 100%; aspect-ratio: 900 / 520; display: block; }
+/* station 6 */
+.climbers { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+@media (max-width: 560px) { .climbers { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.climber { display: flex; flex-direction: column; align-items: center; gap: 2px; font: 11px var(--font-mono); color: var(--muted); min-width: 0; }
+.climber canvas { width: 100%; aspect-ratio: 1; max-width: 100%; border: 3px solid transparent; border-radius: 6px; box-sizing: border-box; }
+.jobcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.jobcard { border: 1px solid var(--line); border-top: 4px solid var(--muted); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; background: var(--panel); min-width: 0; }
+.jobcard .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.jobcard figure { margin: 0; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.jobcard canvas { width: 100%; aspect-ratio: 1; }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: baseline; }
+.verdict .big { font: 700 40px var(--font-display); line-height: 1; }
+.plots3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 820px) { .plots3 { grid-template-columns: minmax(0, 1fr); } }
+svg .ref { stroke: var(--ok); stroke-width: 1.5; stroke-dasharray: 5 4; }
+svg .thin { fill: none; stroke-width: 1; opacity: 0.55; }
+svg .thick { fill: none; stroke-width: 2.2; }
+.plots2 { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 560px) { .plots2 { grid-template-columns: minmax(0, 1fr); } }
+.calc { font-family: var(--font-mono); font-size: 13px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; overflow-x: auto; white-space: pre; line-height: 1.7; }
+a { color: var(--pos); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Neuron Microscope<span class="dot">.</span></h1>
+    <p class="tagline">A hands-on companion to “Neural Networks Are Already Clean”. Everything trains and runs in your browser.</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Stations">
+    <button role="tab" data-tab="start" aria-selected="true"><span class="n">0</span>Start</button>
+    <button role="tab" data-tab="neurons" aria-selected="false"><span class="n">1</span>Neurons</button>
+    <button role="tab" data-tab="microscope" aria-selected="false"><span class="n">2</span>Microscope</button>
+    <button role="tab" data-tab="superposition" aria-selected="false"><span class="n">3</span>Superposition</button>
+    <button role="tab" data-tab="squeeze" aria-selected="false"><span class="n">4</span>Squeeze</button>
+    <button role="tab" data-tab="system" aria-selected="false"><span class="n">5</span>As a system</button>
+    <button role="tab" data-tab="evolve" aria-selected="false"><span class="n">6</span>Evolve</button>
+  </nav>
+
+  <!-- ===================== START ===================== -->
+  <section class="station" id="tab-start">
+    <h2>What are we trying to figure out?</h2>
+    <p class="lede">A trained neural network works, but nobody wrote down <em>how</em>. Interpretability is the science of opening it up and naming what each part does. The essay makes a bold claim: most neurons in real networks already do <em>one understandable job</em>, and they looked messy mainly because our tools were bad. Each station lets you test a piece of that claim on a small network that reads handwritten digits.</p>
+    <div class="panel" style="margin-bottom:20px">
+      <h3>Before you start: the network you’ll be examining</h3>
+      <div class="grid2" style="grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)">
+        <div class="stack" style="gap:10px">
+          <p><b>The data.</b> MNIST is a classic collection of 70,000 handwritten digits. Each is a 28×28 grid of grey pixels, so the network receives <b>784 numbers</b> between 0 (black) and 1 (white ink).</p>
+          <p><b>The network.</b> Information flows left to right through layers of neurons. <b>Layer 0</b> looks at the pixels directly. <b>Layer 1</b> sees only what layer 0 outputs. The <b>output</b> layer has one neuron per digit, and the one with the highest score is the network’s guess. It gets about 95 of every 100 test digits right.</p>
+          <div class="netfig" id="netfig" aria-label="Diagram: 784 pixels feed 64 layer-0 neurons, which feed 64 layer-1 neurons, which feed 10 output neurons"></div>
+        </div>
+        <div class="stack" style="gap:10px">
+          <p><b>What one neuron does.</b> Every neuron does the same small calculation. It multiplies each input by its own <b>weight</b>, adds everything up, and if the total is negative it outputs 0. That output is its <b>activation</b>, or how hard it <b>fires</b>. With three inputs:</p>
+          <div class="calc">inputs    0.9   0.0   0.5
+weights  ×2.0  ×−1.0 ×−3.0
+         ────  ────  ────
+          1.8 + 0.0 − 1.5 = 0.3
+negative? no → activation 0.3</div>
+          <p>A positive weight means “ink here makes me fire.” A negative weight means “ink here shuts me up.” Training adjusted all 55,000 weights automatically. Nobody chose what any neuron should detect. <b>Our job is to find out.</b></p>
+          <p class="small muted">Every station has a <b>How to read this screen</b> guide and a <b>Try this</b> tour. Do the tours in order the first time through.</p>
+        </div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="panel">
+        <h3>The essay’s argument in four steps</h3>
+        <div class="path">
+          <div class="step"><span class="num">1</span><div>Many neurons look like they do several unrelated jobs (<b>polysemantic</b>). The famous example fired for both cats and cars.</div></div>
+          <div class="step"><span class="num">2</span><div>The popular explanation was <b>superposition</b>: networks pack unrelated features into one neuron to save space.</div></div>
+          <div class="step"><span class="num">3</span><div>The essay says most of that mess came from <b>bad microscopes</b> and the <b>wrong lens</b>. The cats-and-cars neuron turned out to detect V-shapes, which cat ears and windshields share.</div></div>
+          <div class="step"><span class="num">4</span><div>What remains is mostly <b>recursive generalization</b>: one job that grows <i>related</i> offshoots. If so, we can study networks neuron by neuron, without special decomposition tools.</div></div>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="panel">
+          <h3>Suggested route</h3>
+          <div class="tablewrap"><table>
+            <thead><tr><th>Station</th><th>You will</th><th>Then read</th></tr></thead>
+            <tbody>
+              <tr><td><a href="#neurons" data-go="neurons">1 Neurons</a></td><td>Draw digits, watch neurons fire, label them</td><td>Short Version, Cars and Animals</td></tr>
+              <tr><td><a href="#microscope" data-go="microscope">2 Microscope</a></td><td>See a bad tool turn a clean neuron into noise</td><td>A History of Microscope Errors</td></tr>
+              <tr><td><a href="#superposition" data-go="superposition">3 Superposition</a></td><td>Watch 5 features squeeze into 2 neurons</td><td>Recursive Generalization, Superposition</td></tr>
+              <tr><td><a href="#squeeze" data-go="squeeze">4 Squeeze</a></td><td>Shrink a layer and judge what neurons become</td><td>Superposition of the Gaps</td></tr>
+              <tr><td><a href="#system" data-go="system">5 As a system</a></td><td>See the whole network as a linear system, switched per input</td><td>Zooming Out (circuits)</td></tr>
+              <tr><td><a href="#evolve" data-go="evolve">6 Evolve</a></td><td>Count a neuron’s jobs with ES(1+1) climbers and the 1/5 rule</td><td>Superposition, Recursive Generalization</td></tr>
+            </tbody>
+          </table></div>
+          <p class="small muted" style="margin-top:10px">The network here is the same one from your Lab 1 notebook: 784 pixels → 64 → 64 → 10 digits, trained on all of MNIST. The app carries 2,000 test digits to inspect it with and 4,000 training digits for Station 4.</p>
+        </div>
+        <div class="panel">
+          <h3>Words you will meet</h3>
+          <dl class="gloss">
+            <div><dt>Neuron and activation</dt><dd>A neuron adds up its weighted inputs. If the total is negative it outputs 0 (ReLU), otherwise the total. That output is its activation: how hard it fires.</dd></div>
+            <div><dt>Weights</dt><dd>One number per input. Positive weights excite the neuron, negative ones inhibit it. Training sets them.</dd></div>
+            <div><dt>Polysemantic</dt><dd>A neuron that appears to have several unrelated jobs.</dd></div>
+            <div><dt>Superposition</dt><dd>Storing more features than there are neurons by mixing them, which works when the features are rarely active together.</dd></div>
+            <div><dt>Feature visualization</dt><dd>Inventing an input that makes a neuron fire as hard as possible, to see what it “wants”.</dd></div>
+            <div><dt>Reward hacking</dt><dd>When that invented input cheats: it fires the neuron hard but looks nothing like real data.</dd></div>
+            <div><dt>Recursive generalization</dt><dd>A job that sprouts related offshoots: “iy” → “diy” → “do it yourself”. Messy-looking but connected.</dd></div>
+            <div><dt>Dead neuron</dt><dd>A neuron that never fires on any input, so training never changed it.</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== NEURONS ===================== -->
+  <section class="station" id="tab-neurons" hidden>
+    <h2>Station 1 · Meet the neurons</h2>
+    <p class="lede">Draw a digit and watch every neuron respond. Click any cell to inspect that neuron. Your job is to write a one-line guess at what it detects. Then try to <em>break</em> your guess by drawing something it predicts should (or shouldn’t) fire it.</p>
+    <div class="guide">
+      <details open>
+        <summary>How to read this screen</summary>
+        <dl>
+          <div><dt>Drawing pad (top left)</dt><dd>Draw with your mouse or finger. <b>Network sees</b> is your drawing shrunk to 28×28, which is the only thing the network receives. <b>Guess</b> is its answer, and the bars under it show how confident it is in each digit 0–9.</dd></div>
+          <div><dt>Neuron grid (bottom left)</dt><dd>Each square is one neuron, coloured by how hard it fires <i>on your current drawing</i>: <span class="swatch" style="background:var(--pos)"></span>strong, pale for weak, white for silent. Click a square to inspect it on the right. The outlined square is the one being inspected.</dd></div>
+          <div><dt>Inspector (right)</dt><dd>Describes the selected neuron using all <b>2,000 test digits</b>, not just your drawing.</dd></div>
+          <div><dt>The pills</dt><dd><b>Fires for N digits</b>: how many digit types make it fire at least half as hard as its favourite. A high N is what “polysemantic” looks like through the digit-label lens. <b>Active on X%</b>: the share of test digits on which it fires at all.</dd></div>
+          <div><dt>Weights picture</dt><dd>For layer 0, the neuron’s 784 weights laid out as an image. <span class="swatch" style="background:var(--pos)"></span>Pink: ink here makes it fire. <span class="swatch" style="background:var(--neg)"></span>Blue: ink here suppresses it. Blank: it doesn’t care. For later layers this is only an approximation.</dd></div>
+          <div><dt>Bar chart</dt><dd>Its average activation for each digit type. Dark bars are the digits it “fires for”; pale bars are below the cut-off.</dd></div>
+          <div><dt>Strong and weak firings</dt><dd>Real test digits that fire it the most, and ones that fire it only a little. The number under each is the activation. Ask what the strong ones have in common. Weak firings often reveal the shared ingredient.</dd></div>
+        </dl>
+      </details>
+      <details open class="tour">
+        <summary>Try this</summary>
+        <ol>
+          <li>Press <b>Random test digit</b> a few times.<span class="see">Notice the guess, and that dozens of neurons fire for every digit, not just one.</span></li>
+          <li>Click the <b>3</b> square in the Output row.<span class="see">Its strong firings are all 3s. This neuron’s job is known for certain, so it’s a sanity check that the tools work.</span></li>
+          <li>Click Layer 0, row 1, the 15th square (<b>neuron 14</b>).<span class="see">“Never fires”, and its weights look like static. It’s a dead neuron that training never used.</span></li>
+          <li>Click <b>Layer 1 neuron 0</b>. It fires for 0, 2 and 6.<span class="see">Look at its strong firings. What shape do they share? Type a guess in the box.</span></li>
+          <li>Test your guess: draw a digit that <i>has</i> that shape, then one that doesn’t. Watch that neuron’s square.<span class="see">If your guess predicts its firing, it’s a good guess. That’s interpretability in one loop.</span></li>
+        </ol>
+      </details>
+    </div>
+    <div class="grid2">
+      <div class="stack">
+        <div class="panel">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="label">Draw a digit</span><span class="row"><button class="btn" id="padClear">Clear</button><button class="btn" id="padRandom">Random test digit</button></span></div>
+          <div class="pad-wrap">
+            <canvas id="pad" width="280" height="280" aria-label="Drawing pad"></canvas>
+            <div style="flex:1;min-width:90px">
+              <span class="label">Network sees</span>
+              <canvas class="px" id="padSmall" width="28" height="28" style="width:56px;height:56px;margin:4px 0 10px"></canvas>
+              <span class="label">Guess</span>
+              <div class="pred mono" id="predDigit">–</div>
+            </div>
+          </div>
+          <div class="probs" id="probs"></div>
+          <div class="problabels"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div>
+        </div>
+        <div class="panel">
+          <div class="label" style="margin-bottom:6px">Layer 0 · 64 neurons</div>
+          <div class="cells g64" id="cells0"></div>
+          <div class="label" style="margin:12px 0 6px">Layer 1 · 64 neurons</div>
+          <div class="cells g64" id="cells1"></div>
+          <div class="label" style="margin:12px 0 6px">Output · one neuron per digit</div>
+          <div class="cells g10" id="cells2"></div>
+          <p class="small muted" style="margin:10px 0 0">Darker pink = firing harder on your drawing. Grey = silent.</p>
+        </div>
+      </div>
+      <div class="panel stack" id="inspector">
+        <div class="inspector-head">
+          <h3 id="inspTitle" style="margin:0">Layer 1 · neuron 0</h3>
+          <div class="row">
+            <button class="btn" id="inspPrev" aria-label="Previous neuron">←</button>
+            <button class="btn" id="inspNext" aria-label="Next neuron">→</button>
+          </div>
+        </div>
+        <div class="row" id="inspPills"></div>
+        <div class="views">
+          <div class="weightbox">
+            <span class="label" id="weightLabel">Weights</span>
+            <canvas class="px" id="inspWeights" width="28" height="28" style="margin-top:6px"></canvas>
+            <p class="small muted" id="weightNote" style="margin-top:6px"></p>
+          </div>
+          <div>
+            <span class="label">Average firing per digit</span>
+            <div id="inspBars" style="margin-top:6px"></div>
+          </div>
+        </div>
+        <div>
+          <span class="label">Strong firings · its top 10 test digits</span>
+          <div class="thumbs" id="inspTop" style="margin-top:6px"></div>
+        </div>
+        <div>
+          <span class="label">Weak firings · a quarter of the way up its range</span>
+          <div class="thumbs" id="inspWeak" style="margin-top:6px"></div>
+          <p class="small muted" style="margin-top:6px">The essay leans on weak firings. They often show the shared idea behind the strong ones, like the V-shape behind “cats and cars”.</p>
+        </div>
+        <div>
+          <label class="label" for="hypo">Your hypothesis for this neuron</label>
+          <textarea id="hypo" placeholder="This neuron detects…" style="margin-top:6px"></textarea>
+          <p class="small muted" style="margin-top:4px">Saved in this browser only.</p>
+        </div>
+      </div>
+    </div>
+    <div class="checks">
+      <h3>Check yourself</h3>
+      <details class="check"><summary>A neuron fires for 3s, 5s and 8s. Give one explanation that is polysemantic and one that isn’t.</summary><p>Polysemantic: it really has three unrelated jobs packed together. Not polysemantic: it detects one shape these digits share, such as a curve bulging right on the lower half. Labels are our categories. The neuron never saw them.</p></details>
+      <details class="check"><summary>Why do so few first-layer weight images look like whole digits?</summary><p>Training rewards whatever is useful for the final answer. Strokes and blobs are reusable across many digits, so neurons tend to detect parts rather than the categories we care about.</p></details>
+      <details class="check"><summary>Find a neuron whose weights look like static. What is it?</summary><p>Probably a dead neuron: it never fires, so its random starting weights were never trained. Its pill says “never fires”.</p></details>
+    </div>
+  </section>
+
+  <!-- ===================== MICROSCOPE ===================== -->
+  <section class="station" id="tab-microscope" hidden>
+    <h2>Station 2 · When the microscope lies</h2>
+    <p class="lede">Feature visualization starts from a blank image and adjusts its pixels, step by step, to make one neuron fire harder. A naive optimizer <em>cheats</em>: it finds noise that pumps the number up. Regularization forces the image to stay plausible. The output neurons are a fair test because we know their job for certain. If the picture for “3” doesn’t look like a 3, blame the tool.</p>
+    <div class="guide">
+      <details open>
+        <summary>How to read this screen</summary>
+        <dl>
+          <div><dt>What “Visualize” does</dt><dd>The network stays frozen. Only the 784 pixels change. Starting from a nearly black image with faint random speckle, it repeats 400 times: (1) run the image through the network and read the target neuron’s score; (2) for every pixel, work out whether brightening it would raise or lower that score; (3) nudge every pixel slightly in the helpful direction. The animation is this loop.</dd></div>
+          <div><dt>How a deep neuron can “see” pixels</dt><dd>A layer-1 neuron only receives layer 0’s 64 outputs, but each of those was computed from the pixels. So you can trace every route from a pixel to the target: multiply the weights along each route, skip routes through layer-0 neurons that are currently silent, and add up the routes. That sum says how much brightening that pixel would change the target’s score. This is the chain rule (backpropagation), the same machinery used for training. Since which neurons are silent depends on the current image, it’s recomputed at every step. For output neurons there is one more hop, but the idea is the same.</dd></div>
+          <div><dt>Seed</dt><dd>Two things are random: the faint speckle the image starts from, and the sequence of jitter shifts. The seed is the number that fixes those choices. The same seed reproduces a run exactly, and a different seed starts from different speckle. If several seeds give a similar picture, the picture reflects the neuron rather than the starting point.</dd></div>
+          <div><dt>Target neuron</dt><dd>The neuron the image is invented for. The default, <b>Output 3</b>, is the neuron that votes for “3”.</dd></div>
+          <div><dt>The three pictures</dt><dd><b>Naive</b>: invented with no constraints. <b>Your microscope</b>: invented with the constraints you tick on the left. <b>Best real digit</b>: the real test image that fires this neuron hardest, for reference.</dd></div>
+          <div><dt>The constraints</dt><dd><b>Blur</b> smooths the image so it can’t use salt-and-pepper noise. <b>Jitter</b> shifts it a couple of pixels each step, so a pattern that only works at one exact position fails. <b>Ink penalty</b> charges for every white pixel, because real digits are mostly black.</dd></div>
+          <div><dt>The bars</dt><dd>How hard each image makes the neuron fire. <span class="swatch" style="background:var(--pos)"></span>Pink: invented images. <span class="swatch" style="background:var(--ok)"></span>Green: real digits. “Top 1%” is what a strong real response looks like.</dd></div>
+        </dl>
+      </details>
+      <details open class="tour">
+        <summary>Try this</summary>
+        <ol>
+          <li>Leave the target on Output 3 and press <b>Visualize</b>.<span class="see">Which picture looks like a 3? Then check the bars: both invented images beat every real 3.</span></li>
+          <li>Untick Blur and Jitter and set Ink to 0, then Visualize.<span class="see">Now your microscope matches the naive one. Turn the constraints back on one at a time. Which one matters most?</span></li>
+          <li>Change <b>Seed</b> to 1, then 2.<span class="see">Does the picture stay roughly the same? A tool that gives different stories on each run deserves less trust.</span></li>
+          <li>Set the target to <b>Layer 1</b> neuron 0 (or the neuron you studied in Station 1).<span class="see">Does the regularized image match your guess about it?</span></li>
+        </ol>
+      </details>
+    </div>
+    <div class="grid2">
+      <div class="panel stack">
+        <div>
+          <span class="label">Target neuron</span>
+          <div class="row" style="margin-top:6px">
+            <select id="fvLayer" aria-label="Layer"><option value="2">Output (digit)</option><option value="1">Layer 1</option><option value="0">Layer 0</option></select>
+            <input type="number" id="fvNeuron" value="3" min="0" max="63" aria-label="Neuron number">
+          </div>
+        </div>
+        <div>
+          <span class="label">Your microscope</span>
+          <div class="stack" style="gap:8px;margin-top:8px">
+            <label class="tog"><input type="checkbox" id="fvBlur" checked> Blur: real strokes are smooth</label>
+            <label class="tog"><input type="checkbox" id="fvJitter" checked> Jitter: shift 2px each step</label>
+            <div>
+              <label for="fvInk" class="tog" style="justify-content:space-between"><span>Ink penalty: digits are mostly black</span><span class="mono" id="fvInkVal">5</span></label>
+              <input type="range" id="fvInk" min="0" max="20" step="1" value="5">
+            </div>
+            <div class="row"><label for="fvSeed" class="small muted">Seed</label><input type="number" id="fvSeed" value="0" min="0"><span class="small muted">picks the random starting speckle and shifts</span></div>
+          </div>
+        </div>
+        <button class="btn primary" id="fvRun">Visualize</button>
+        <p class="small muted" style="margin:0">Try turning off one ingredient at a time. Which one matters most? Does a different seed give the same picture?</p>
+      </div>
+      <div class="panel stack">
+        <div class="fvpair">
+          <figure><span class="label">Naive</span><canvas class="px" id="fvNaive" width="28" height="28"></canvas></figure>
+          <figure><span class="label">Your microscope</span><canvas class="px" id="fvReg" width="28" height="28"></canvas></figure>
+          <figure><span class="label">Best real digit</span><canvas class="px" id="fvReal" width="28" height="28"></canvas></figure>
+        </div>
+        <div class="label">How hard each image drives the neuron</div>
+        <div class="stack" style="gap:8px" id="fvMeters"></div>
+        <p class="small" id="fvVerdict"></p>
+      </div>
+    </div>
+    <div class="checks">
+      <h3>Check yourself</h3>
+      <details class="check"><summary>Both invented images beat every real digit. So what does a high activation prove?</summary><p>Nothing by itself. Maximizing always overshoots. What matters is whether the image is legible enough to teach you something about the neuron.</p></details>
+      <details class="check"><summary>What does “transformation robustness” mean, and which control is it here?</summary><p>The neuron must respond to the image even after small shifts. Noise that only works at one exact pixel position gets filtered out. That’s the jitter toggle.</p></details>
+      <details class="check"><summary>A paper shows a neuron’s visualization and it looks like noise. Give two explanations.</summary><p>The neuron really is messy, or the visualization was reward-hacked. The essay argues the second explained much of the early pessimism about deep layers.</p></details>
+    </div>
+  </section>
+
+  <!-- ===================== SUPERPOSITION ===================== -->
+  <section class="station" id="tab-superposition" hidden>
+    <h2>Station 3 · Superposition you can see</h2>
+    <p class="lede">A tiny network must squeeze several features through just <em>2 hidden neurons</em>, then rebuild them. Each arrow shows where one feature lives. Long arrow = stored, near zero = dropped. Slide <b>sparsity</b> (how often each feature is absent) and watch the network discover that rarely-active features can share space.</p>
+    <div class="guide">
+      <details open>
+        <summary>How to read this screen</summary>
+        <dl>
+          <div><dt>This is a different, made-up network</dt><dd>It isn’t the digit network. It’s a tiny lab model built to ask one question: <i>what does a network do when it has more things to remember than neurons?</i> It must pass several <b>features</b> (made-up signals, each a number from 0 to 1) through just 2 neurons, then rebuild them on the other side.</dd></div>
+          <div><dt>The arrow plot</dt><dd>The two axes are the two hidden neurons. Each arrow is one feature. Its <b>direction</b> shows which mix of the two neurons stores it. Its <b>length</b> shows how well it’s stored: reaching the dashed circle means fully stored, near zero means dropped. Arrows at right angles don’t interfere. Arrows sharing a neuron collide when both features are on at once.</dd></div>
+          <div><dt>Sparsity</dt><dd>How often each feature is <i>absent</i>. 0.97 means each one shows up only 3% of the time.</dd></div>
+          <div><dt>Importance decay</dt><dd>How much the network is penalized for getting each feature wrong. Feature f0 matters most and later ones matter less.</dd></div>
+          <div><dt>The table</dt><dd>The same arrows as numbers: one row per neuron, one column per feature. Coloured entries are big weights. A neuron row with several coloured entries is carrying several unrelated features.</dd></div>
+          <div><dt>Features stored, step, loss</dt><dd>It retrains from scratch whenever you change a slider (4,000 steps, animated). Loss is the reconstruction error, where lower is better.</dd></div>
+        </dl>
+      </details>
+      <details open class="tour">
+        <summary>Try this</summary>
+        <ol>
+          <li>Click <b>dense 0</b> (features always present).<span class="see">Only 2 arrows are long, at right angles: one feature per neuron, the rest dropped. Clean and monosemantic.</span></li>
+          <li>Click <b>0.7</b>, then <b>0.9</b>, then <b>0.97</b>.<span class="see">The count of stored features climbs past 2. Storing more features than neurons is <b>superposition</b>.</span></li>
+          <li>At 0.97, read the table.<span class="see">Each neuron carries strong weights from several unrelated features. Studied alone, it would look polysemantic, and here it really is.</span></li>
+          <li>Push <b>Features</b> to 8.<span class="see">Is there a limit to how many can be packed in?</span></li>
+        </ol>
+        <p class="small" style="margin:10px 0 0">The essay agrees this happens in setups like this one. It disputes that real networks mostly work this way.</p>
+      </details>
+    </div>
+    <div class="grid2">
+      <div class="panel stack">
+        <div>
+          <label class="tog" for="toyS" style="justify-content:space-between"><span>Sparsity</span><span class="mono" id="toySVal">0.97</span></label>
+          <input type="range" id="toyS" min="0" max="0.99" step="0.01" value="0.97">
+          <div class="row" style="margin-top:6px">
+            <button class="chip" data-s="0">dense 0</button><button class="chip" data-s="0.7">0.7</button><button class="chip" data-s="0.9">0.9</button><button class="chip" data-s="0.97">0.97</button>
+          </div>
+        </div>
+        <div>
+          <label class="tog" for="toyN" style="justify-content:space-between"><span>Features</span><span class="mono" id="toyNVal">5</span></label>
+          <input type="range" id="toyN" min="2" max="8" step="1" value="5">
+        </div>
+        <div>
+          <label class="tog" for="toyI" style="justify-content:space-between"><span>Importance decay</span><span class="mono" id="toyIVal">0.90</span></label>
+          <input type="range" id="toyI" min="0.6" max="1" step="0.02" value="0.9">
+          <p class="small muted" style="margin:4px 0 0">Feature 0 matters most; each next one is multiplied by this. At 1.00, all are equal.</p>
+        </div>
+        <button class="btn primary" id="toyRetrain">Retrain from scratch</button>
+        <dl class="kv">
+          <dt>Features stored</dt><dd id="toyStored">–</dd>
+          <dt>Training step</dt><dd id="toyStep">–</dd>
+          <dt>Loss</dt><dd id="toyLoss">–</dd>
+        </dl>
+      </div>
+      <div class="panel stack">
+        <canvas id="toyCanvas" width="880" height="880" aria-label="Feature directions in the 2-neuron hidden space"></canvas>
+        <div>
+          <span class="label">Each hidden neuron’s weight from each feature</span>
+          <div class="tablewrap" style="margin-top:6px"><table id="toyTable"></table></div>
+          <p class="small muted" style="margin-top:8px" id="toyNote"></p>
+        </div>
+      </div>
+    </div>
+    <div class="checks">
+      <h3>Check yourself</h3>
+      <details class="check"><summary>Why does sparsity make superposition cheap?</summary><p>If two features are rarely on at the same time, sharing a direction rarely causes a collision. The ReLU and bias clean up the small interference that remains.</p></details>
+      <details class="check"><summary>In superposition, are a neuron’s jobs related? What about recursive generalization?</summary><p>Superposition: unrelated. Feature 1 and feature 4 share a neuron only because they rarely collide. Recursive generalization: related. Each job grew out of the previous one. That difference is what Station 4 tries to measure.</p></details>
+      <details class="check"><summary>Set importance decay to 1.00 and sparsity to 0.97. What shape appears, and why?</summary><p>A regular polygon. With equal importance, no feature deserves more room, so the network spreads them evenly to minimize interference.</p></details>
+    </div>
+  </section>
+
+  <!-- ===================== SQUEEZE ===================== -->
+  <section class="station" id="tab-squeeze" hidden>
+    <h2>Station 4 · The squeeze test</h2>
+    <p class="lede">The essay squeezed a real vision layer from 480 neurons to 10 and reported that neurons became <em>coarser</em> rather than superposed. Do the same here. Train a one-layer network with fewer and fewer neurons, then ask: when a neuron fires for two digits, <b>do those digits look alike?</b> Coarsening predicts yes. Superposition predicts no particular relationship.</p>
+    <div class="guide">
+      <details open>
+        <summary>How to read this screen</summary>
+        <dl>
+          <div><dt>What “Train in browser” does</dt><dd>Builds a fresh, smaller digit network, 784 pixels → <b>width</b> neurons → 10 outputs, and trains it right here on 4,000 digits. <b>Seed</b> sets its random starting point, and <b>Epochs</b> is how many passes it makes over the data.</dd></div>
+          <div><dt>Accuracy</dt><dd>The share of the 2,000 test digits it gets right. It drops as you squeeze, since fewer neurons can carry less.</dd></div>
+          <div><dt>Top-2 similarity</dt><dd>For each neuron, take the two digits it fires for most and measure how alike those digits look on average, from −1 (opposites) to +1 (identical). The column averages this over all neurons.</dd></div>
+          <div><dt>vs random</dt><dd>Random pairs of different digits score about −0.11. <b>Groups look-alikes</b> means the neurons pair similar-looking digits more than chance would, which supports coarsening. <b>Near random</b> is what superposition would predict.</dd></div>
+          <div><dt>Neuron cards (below)</dt><dd>One per neuron: its weights picture (<span class="swatch" style="background:var(--pos)"></span>pink excites, <span class="swatch" style="background:var(--neg)"></span>blue inhibits), its two favourite digits with their similarity, its average firing per digit, and the 6 test digits that fire it hardest, with their true labels.</dd></div>
+        </dl>
+      </details>
+      <details open class="tour">
+        <summary>Try this</summary>
+        <ol>
+          <li>A width-8 network trains automatically. Read its neuron cards.<span class="see">Describe each one in words, like “round loop on the left”. Coherent detector or grab-bag?</span></li>
+          <li>Select width <b>64</b> and train, then <b>2</b>.<span class="see">Compare accuracy and similarity across the three rows of the runs table.</span></li>
+          <li>Set seed to 1 and train width 8 again.<span class="see">Do the same digit pairings come back? Pairings that repeat across seeds are more likely to be real structure than luck.</span></li>
+        </ol>
+      </details>
+    </div>
+    <div class="grid2">
+      <div class="panel stack">
+        <div>
+          <span class="label">Hidden width</span>
+          <div class="row" style="margin-top:6px" id="sqWidths"></div>
+        </div>
+        <div class="row">
+          <label for="sqSeed" class="small muted">Seed</label><input type="number" id="sqSeed" value="0" min="0">
+          <label for="sqEpochs" class="small muted">Epochs</label><input type="number" id="sqEpochs" value="5" min="1" max="20">
+        </div>
+        <button class="btn primary" id="sqTrain">Train in browser</button>
+        <div class="progress" aria-hidden="true"><div id="sqProg"></div></div>
+        <p class="small muted" id="sqStatus" style="margin:0">Trains on 4,000 digits, tests on 2,000. A few seconds per run.</p>
+        <p class="small muted" style="margin:0">Random pairs of digits score <span class="mono" id="sqBase">–</span> on the similarity measure. A width scoring above that means its neurons tend to group look-alike digits.</p>
+      </div>
+      <div class="panel stack">
+        <span class="label">Your runs</span>
+        <div class="tablewrap"><table>
+          <thead><tr><th>Width</th><th>Seed</th><th>Accuracy</th><th>Top-2 similarity</th><th>vs random</th></tr></thead>
+          <tbody id="sqRuns"><tr><td colspan="5" class="muted">No runs yet. Width 8 trains first so you have something to look at.</td></tr></tbody>
+        </table></div>
+        <p class="small muted" style="margin:0">Be a careful scientist. Average-image similarity is crude, digit labels are the very lens Station 1 warned about, and small widths give few neurons to average. Repeat with other seeds before trusting a pattern.</p>
+      </div>
+    </div>
+    <h3 style="margin-top:22px" id="sqCardsTitle">Neurons</h3>
+    <p class="small muted" style="margin-top:-4px">For each: is it a coarse but coherent detector (“closed loop at the bottom”), or a grab-bag of unrelated digits?</p>
+    <div class="cards" id="sqCards"></div>
+    <div class="checks">
+      <h3>Check yourself</h3>
+      <details class="check"><summary>What do coarsening and superposition each predict about a squeezed neuron’s favourite digits?</summary><p>Coarsening: they share visual structure, because the neuron merged similar things. Superposition: they can be unrelated, since they are paired only because they rarely co-occur.</p></details>
+      <details class="check"><summary>Name two weaknesses of the similarity score used here.</summary><p>Average images blur away strokes that individual digits share. Using digit labels at all assumes the neuron cares about digits. And with few neurons, the average is noisy.</p></details>
+      <details class="check"><summary>What would MNIST need to look like for real superposition to appear?</summary><p>Many independent features that are each rarely present, like the toy model at high sparsity. Digits share lots of strokes and are always mostly present, which favours coarse shared detectors.</p></details>
+    </div>
+  </section>
+
+  <!-- ===================== SYSTEM ===================== -->
+  <section class="station" id="tab-system" hidden>
+    <h2>Station 5 · The network as a system</h2>
+    <p class="lede">Stations 1–4 studied neurons one at a time. Here we look at the whole network at once, the way an engineer would look at a plant. The key fact: every hidden neuron is a <em>switch</em>. It either passes its signal on or outputs zero. Once you know which switches are on, the entire network collapses into an ordinary <em>linear system</em>, a chain of gain matrices like blocks in series:</p>
+    <div class="calc" style="margin-bottom:18px">score  =  W₂ · D₁ · W₁ · D₀ · W₀ · pixels  +  bias        D₀, D₁ = diagonal 0/1 matrices: which switches are on</div>
+    <div class="guide">
+      <details open>
+        <summary>How to read this screen</summary>
+        <dl>
+          <div><dt>A · Switch grids</dt><dd>One square per hidden neuron (64 in layer 0, 64 in layer 1). <span class="swatch" style="background:var(--ink)"></span>Filled: on for the current input. White: off. These on/off settings are D₀ and D₁ in the formula above.</dd></div>
+          <div><dt>A · Gain maps</dt><dd>With the switches fixed, the network is one 10 × 784 matrix: a gain from every pixel to every digit’s score. Each small map is one row of it. <span class="swatch" style="background:var(--pos)"></span>Pink pixel: ink there raises that digit’s score. <span class="swatch" style="background:var(--neg)"></span>Blue: lowers it. Unlike Station 1’s “traced weights”, this is <b>exact</b> for this input. The check line proves it by comparing the matrix’s answer with the real network’s.</dd></div>
+          <div><dt>A · Contribution and “why” maps</dt><dd><b>Contribution</b> = gain × pixel brightness, so only pixels with ink count. Add up every pixel’s contribution, plus the bias, and you get the score exactly. <b>Why d rather than e</b> shows which strokes pushed toward one digit over its closest rival.</dd></div>
+          <div><dt>B · The walk</dt><dd>The input slides in a straight line from one real digit to another (t = 0 to 1). While no switch changes, every score moves in a perfectly straight line. Each tick on the chart’s bottom edge is a point where at least one switch flipped and the lines bend. This is gain scheduling: the network hands over to a different linear system. Pink squares in the grid are switches that have flipped since t = 0.</dd></div>
+          <div><dt>C · Knockouts</dt><dd>Force a neuron’s switch off and see what happens to the answer, the way you would pull a component in system identification. The ranking shows which single knockouts would most reduce the winning digit’s lead over the runner-up. Faded squares are already off for this input, so knocking them out changes nothing.</dd></div>
+          <div><dt>D · Training</dt><dd>A different system: the <i>weights</i> moving during training. Near a good solution the loss is a bowl. Each direction has a stiffness, its curvature. Gradient descent with momentum then behaves like a discrete-time mass-spring-damper, with poles you can place in the z-plane.</dd></div>
+        </dl>
+      </details>
+      <details open class="tour">
+        <summary>Try this</summary>
+        <ol>
+          <li>In A, press <b>Random test digit</b> a few times and read the check line.<span class="see">The linear model matches the network to about 0.00001, which is rounding error. It’s the same thing, written differently.</span></li>
+          <li>Compare the guessed digit’s <b>gain map</b> with its <b>contribution map</b>.<span class="see">The gain map shows what it <i>could</i> respond to. The contribution map shows what actually did the work on this image.</span></li>
+          <li>Draw a digit, then add one more stroke.<span class="see">Switches change, so the gain maps change too. A different input gets a different linear system.</span></li>
+          <li>In B, drag the slider slowly from start to end.<span class="see">Straight segments, ticks where they bend, and the point where the guess changes. Count how many switch settings the walk crosses.</span></li>
+          <li>In C, press <b>Knock out until the answer changes</b>.<span class="see">How many of the 128 neurons did it take? A few means the decision runs through a small circuit. Many means it’s spread out.</span></li>
+          <li>In D, raise the learning rate until a pole leaves the unit circle, then bring it back and raise momentum.<span class="see">Leaving the circle means training diverges. More momentum means less damping and more ringing.</span></li>
+        </ol>
+      </details>
+    </div>
+
+    <h3 class="part"><span class="tag">A</span>The exact linear model for one input</h3>
+    <p class="partlede">Pick or draw a digit. The network becomes one gain matrix for exactly this input.</p>
+    <div class="grid2">
+      <div class="panel stack">
+        <div class="row" style="justify-content:space-between"><span class="label">Input</span>
+          <span class="row"><select id="s5Class" aria-label="Digit class for random pick"><option value="-1">any digit</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select><button class="btn" id="s5Random">Random test digit</button><button class="btn" id="s5Clear">Clear</button></span></div>
+        <div class="pad-wrap">
+          <canvas id="pad5" width="280" height="280" aria-label="Drawing pad"></canvas>
+          <div style="flex:1;min-width:90px">
+            <span class="label">Network sees</span>
+            <canvas class="px" id="s5Small" width="28" height="28" style="width:56px;height:56px;margin:4px 0 10px"></canvas>
+            <span class="label">Guess</span>
+            <div class="pred mono" id="s5Pred">–</div>
+          </div>
+        </div>
+        <div>
+          <div class="row" style="justify-content:space-between"><span class="label">Layer 0 switches</span><span class="small muted mono" id="swCount0"></span></div>
+          <div class="cells g64" id="sw0" style="margin-top:6px"></div>
+        </div>
+        <div>
+          <div class="row" style="justify-content:space-between"><span class="label">Layer 1 switches</span><span class="small muted mono" id="swCount1"></span></div>
+          <div class="cells g64" id="sw1" style="margin-top:6px"></div>
+        </div>
+        <div class="legend"><span><span class="swatch" style="background:var(--ink)"></span>on</span><span><span class="swatch cellsw" style="background:var(--panel)"></span>off</span></div>
+      </div>
+      <div class="panel stack">
+        <p class="small" id="s5Check" style="margin:0"></p>
+        <div>
+          <span class="label">Gain maps · one per digit · click to select</span>
+          <div class="gainstrip" id="gains" style="margin-top:6px"></div>
+        </div>
+        <div class="fvpair">
+          <figure><span class="label" id="s5GainLbl">Gains</span><canvas class="px" id="s5Gain" width="28" height="28"></canvas></figure>
+          <figure><span class="label">Contribution: gain × ink</span><canvas class="px" id="s5Contrib" width="28" height="28"></canvas></figure>
+          <figure><span class="label" id="s5ContrastLbl">Why</span><canvas class="px" id="s5Contrast" width="28" height="28"></canvas></figure>
+        </div>
+        <div class="calc" id="s5Sum"></div>
+      </div>
+    </div>
+
+    <h3 class="part"><span class="tag">B</span>Walk from one digit to another</h3>
+    <p class="partlede">Blend two real digits and slide between them. Watch the scores move in straight segments that bend only where switches flip.</p>
+    <div class="grid2">
+      <div class="panel stack">
+        <div class="row">
+          <label class="small muted" for="s5From">From</label><select id="s5From"><option>0</option><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select>
+          <label class="small muted" for="s5To">to</label><select id="s5To"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select>
+          <button class="btn" id="s5New">New examples</button>
+        </div>
+        <div class="fvpair">
+          <figure><span class="label">Start</span><canvas class="px" id="s5A" width="28" height="28"></canvas></figure>
+          <figure><span class="label" id="s5TVal">t = 0.00</span><canvas class="px" id="s5Mid" width="28" height="28"></canvas></figure>
+          <figure><span class="label">End</span><canvas class="px" id="s5B" width="28" height="28"></canvas></figure>
+        </div>
+        <input type="range" id="s5T" min="0" max="100" step="1" value="0" aria-label="Position along the walk">
+        <p class="small" id="s5Stats" style="margin:0"></p>
+        <div><div class="cells g64" id="swI0"></div><div class="cells g64" id="swI1" style="margin-top:6px"></div></div>
+        <div class="legend"><span><span class="swatch" style="background:var(--ink)"></span>on, unchanged</span><span><span class="swatch" style="background:var(--pos)"></span>flipped since start</span><span><span class="swatch cellsw" style="background:var(--panel)"></span>off</span></div>
+      </div>
+      <div class="panel stack">
+        <div class="legend"><span><span class="swatch" style="background:var(--pos)"></span>score of the start digit</span><span><span class="swatch" style="background:var(--neg)"></span>score of the end digit</span><span><span class="swatch" style="background:var(--muted);opacity:.5"></span>the other 8 digits</span><span>ticks on the bottom edge: a switch flipped</span></div>
+        <div id="s5Chart"></div>
+      </div>
+    </div>
+
+    <h3 class="part"><span class="tag">C</span>Knockouts: which neurons does this answer depend on?</h3>
+    <p class="partlede">Uses the input from part A. Click any square, or any row of the ranking, to force that neuron off. Click again to restore it.</p>
+    <div class="grid2">
+      <div class="panel stack">
+        <div class="row" style="align-items:flex-start;gap:14px">
+          <canvas class="px" id="koSmall" width="28" height="28" style="width:56px;height:56px"></canvas>
+          <div><span class="label">Guess now</span><div class="pred mono" id="koGuess">–</div></div>
+        </div>
+        <div><div class="probs" id="koProbs"></div><div class="problabels"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div></div>
+        <div class="row"><button class="btn primary" id="koGreedy">Knock out until the answer changes</button><button class="btn" id="koReset">Restore all</button></div>
+        <p class="small" id="koStatus" style="margin:0"></p>
+        <div>
+          <span class="label">Layer 0</span><div class="cells g64" id="ko0" style="margin:6px 0 10px"></div>
+          <span class="label">Layer 1</span><div class="cells g64" id="ko1" style="margin-top:6px"></div>
+        </div>
+        <div class="legend"><span><span class="swatch" style="background:var(--ink)"></span>on</span><span><span class="swatch" style="background:var(--neg)"></span>knocked out</span><span><span class="swatch cellsw" style="background:var(--panel);opacity:.4"></span>already off</span></div>
+      </div>
+      <div class="panel stack">
+        <div>
+          <span class="label" id="koHelpLbl">Biggest helpers</span>
+          <p class="small muted" style="margin:4px 0 8px">How much knocking out each neuron would shrink the winning digit’s lead over the runner-up.</p>
+          <div class="ranklist" id="koHelp"></div>
+        </div>
+        <div>
+          <span class="label">Biggest opponents</span>
+          <p class="small muted" style="margin:4px 0 8px">Neurons pushing against the current answer. Knocking these out makes it more confident.</p>
+          <div class="ranklist" id="koOpp"></div>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="part"><span class="tag">D</span>Training as a mass-spring-damper</h3>
+    <p class="partlede">A different system: the weights themselves, moving during training. Near a good solution the loss is a bowl that is stiff in some directions and gentle in others. Here are two directions, one gentle (stiffness 1) and one stiff (stiffness k).</p>
+    <div class="grid2">
+      <div class="panel stack">
+        <div>
+          <label class="tog" for="tLr" style="justify-content:space-between"><span>Learning rate (step size)</span><span class="mono" id="tLrVal"></span></label>
+          <input type="range" id="tLr" min="0.005" max="0.5" step="0.005" value="0.1">
+        </div>
+        <div>
+          <label class="tog" for="tBeta" style="justify-content:space-between"><span>Momentum β</span><span class="mono" id="tBetaVal"></span></label>
+          <input type="range" id="tBeta" min="0" max="0.98" step="0.01" value="0.5">
+        </div>
+        <div>
+          <label class="tog" for="tKappa" style="justify-content:space-between"><span>Stiffness k of the stiff direction</span><span class="mono" id="tKappaVal"></span></label>
+          <input type="range" id="tKappa" min="1" max="30" step="1" value="10">
+        </div>
+        <div class="calc">each step, in each direction:
+velocity ← β·velocity − lr·k·θ
+θ        ← θ + velocity
+
+poles:  z² − (1 + β − lr·k)·z + β = 0</div>
+        <div class="stack" style="gap:8px" id="tModes"></div>
+        <p class="small muted" style="margin:0" id="tLimit"></p>
+      </div>
+      <div class="panel stack">
+        <canvas id="bowl" width="900" height="520" aria-label="Loss bowl with the training trajectory"></canvas>
+        <div class="plots2">
+          <div><span class="label">z-plane poles</span><div id="tPoles"></div></div>
+          <div><span class="label">Each weight over training steps</span><div id="tResp"></div></div>
+        </div>
+        <div class="legend"><span><span class="swatch" style="background:var(--neg)"></span>gentle direction (stiffness 1)</span><span><span class="swatch" style="background:var(--pos)"></span>stiff direction (stiffness k)</span><span>dashed circle: |z| = 1, the stability boundary</span></div>
+      </div>
+    </div>
+    <div class="checks">
+      <h3>Check yourself</h3>
+      <details class="check"><summary>If the network is exactly linear for each input, why can’t we write one transfer function for it?</summary><p>The switch settings change from input to input. Among 2,000 test digits there are 1,998 different settings, so it is a different linear system almost everywhere. That makes it piecewise linear, like a heavily gain-scheduled plant, not one LTI system.</p></details>
+      <details class="check"><summary>What is the difference between a gain map and a contribution map?</summary><p>The gain map is the system: how each pixel <i>would</i> affect the score. The contribution map is the system times this particular input: how each pixel <i>did</i> affect it. Pixels without ink contribute nothing however large their gain.</p></details>
+      <details class="check"><summary>What does it mean if one or two knockouts flip the answer?</summary><p>The decision runs through a small, concentrated circuit. If it takes dozens, the evidence is spread across many neurons. That’s harder to explain neuron by neuron, but more robust to damage.</p></details>
+      <details class="check"><summary>Why does the stiffest direction set the largest usable learning rate?</summary><p>Its pole leaves the unit circle first. Instability starts when lr·k exceeds 2(1+β), so the largest k sets the limit for every direction. Meanwhile the gentle directions crawl, which is why badly conditioned bowls train slowly.</p></details>
+    </div>
+  </section>
+
+  <!-- ===================== EVOLVE ===================== -->
+  <section class="station" id="tab-evolve" hidden>
+    <h2>Station 6 · How many jobs does a neuron have?</h2>
+    <p class="lede">Station 1 counted a neuron’s jobs by digit labels (“fires for 3 digits”). That count can mislead, because labels are our categories, not the neuron’s. Here is a count that uses no labels. Picture the neuron’s response as a landscape over all possible inputs. One job is one mountain, and several jobs are several separate mountains. We release many <em>ES(1+1) climbers</em> at random places, let each one climb using the <em>1/5 success rule</em>, then count how many separate peaks they reach.</p>
+    <div class="guide">
+      <details open>
+        <summary>How to read this screen</summary>
+        <dl>
+          <div><dt>Where the climbers search</dt><dd>Not raw pixels, which lead to the noisy cheating images of Station 2. Every candidate is a blend of 40 “ingredient” images computed from real digits (the first 40 principal components), kept inside the range that 95% of real digits occupy. So every image a climber tries looks digit-like.</dd></div>
+          <div><dt>One climber = ES(1+1)</dt><dd>Each climber has one current image (the parent). Every generation it makes one random variation (the offspring) by nudging all 40 ingredient amounts with Gaussian noise. If the offspring makes the neuron fire <i>strictly</i> harder, it replaces the parent; otherwise it is thrown away. The thumbnails show each climber’s current parent.</dd></div>
+          <div><dt>The 1/5 rule (step size)</dt><dd>Every 20 generations (the window), each climber checks how often its offspring won. More than 1 in 5 means it’s on an easy slope, so it takes bigger steps (× c_up). Fewer than 1 in 5 means it’s near a peak, so it takes smaller steps (× c_down). Exactly 1 in 5 leaves the step alone. The step is a fraction of each ingredient’s range, as in your course’s es1115.</dd></div>
+          <div><dt>The three plots</dt><dd><b>Step size</b> (log scale) per climber: it should grow early and shrink as each climber reaches its peak. <b>Success rate</b> per window, averaged over climbers, against the green 1/5 line. <b>Activation</b> each climber has reached.</dd></div>
+          <div><dt>Counting jobs</dt><dd>Climbers are sorted from highest to lowest peak. For two peaks, we walk the straight line between them. If the neuron’s activation dips more than the <b>valley threshold</b> below the lower peak, there’s a valley, so the peaks are separate jobs. If not, it’s the same mountain. A job is <b>major</b> if its peak reaches at least half the best one. Thumbnail borders are coloured by the job each climber ended on.</dd></div>
+          <div><dt>Job cards and valley plots</dt><dd>Each card shows the job’s peak image and its contribution map: <span class="swatch" style="background:var(--pos)"></span>which strokes push the neuron up, <span class="swatch" style="background:var(--neg)"></span>which push it down. This is Station 5’s exact linear model at that peak. Valley plots show the activation along the path between job peaks.</dd></div>
+          <div><dt>Bent paths</dt><dd>A straight line can dip even when a curved route stays high. Ticking this lets a small ES search for the best waypoint between two peaks. If a high pass exists, they count as one connected job. Our validation found this fixes false splits of single-digit neurons but also merges genuinely different planted digits.</dd></div>
+        </dl>
+      </details>
+      <details open class="tour">
+        <summary>Try this</summary>
+        <ol>
+          <li>Press <b>Release climbers</b> on the default, Layer 1 neuron 22.<span class="see">Watch step sizes grow, then shrink, and success rates settle near 1/5. How many jobs? Compare with the label count shown beside the answer.</span></li>
+          <li>Read the job cards.<span class="see">Do the peak images look like different digits, or different styles of one shape?</span></li>
+          <li>Switch to <b>Output</b> neuron 3.<span class="see">One job: the output for “3” has a single mountain.</span></li>
+          <li>Pick any <b>Layer 0</b> neuron.<span class="see">Always one job. A layer-0 neuron adds up weighted pixels, so it’s linear in the input and a linear function has only one peak. Yet Station 1 said many fire for 3–7 digits.</span></li>
+          <li>Tick <b>bent paths</b> and run neuron 22 again.<span class="see">Do separate peaks connect over a high pass? Then “separate jobs” is really one connected region.</span></li>
+          <li>Switch the preset to Schwefel’s 0.82, or change the seed.<span class="see">A trustworthy count shouldn’t depend much on these settings.</span></li>
+        </ol>
+      </details>
+    </div>
+
+    <div class="grid2">
+      <div class="panel stack">
+        <div>
+          <span class="label">Target neuron</span>
+          <div class="row" style="margin-top:6px">
+            <select id="evLayer" aria-label="Layer"><option value="1" selected>Layer 1</option><option value="2">Output</option><option value="0">Layer 0</option></select>
+            <input type="number" id="evNeuron" value="22" min="0" max="63" aria-label="Neuron number">
+          </div>
+        </div>
+        <div>
+          <span class="label">ES(1+1) with the 1/5 rule</span>
+          <div class="row" style="margin-top:6px">
+            <select id="evPreset" aria-label="Step-size preset"><option value="hw3">Your HW3: c_up 1.5, c_down 0.85</option><option value="schwefel">Schwefel: c_up 1/0.82, c_down 0.82</option></select>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <label class="small muted" for="evR">Climbers</label><select id="evR"><option>8</option><option selected>16</option><option>32</option></select>
+            <label class="small muted" for="evGen">Generations</label><input type="number" id="evGen" value="800" min="100" max="4000" step="100">
+          </div>
+          <div class="row" style="margin-top:8px">
+            <label class="small muted" for="evWin">Window</label><input type="number" id="evWin" value="20" min="5" max="100">
+            <label class="small muted" for="evStep">Initial step</label><input type="number" id="evStep" value="0.2" min="0.01" max="1" step="0.01">
+            <label class="small muted" for="evSeed">Seed</label><input type="number" id="evSeed" value="0" min="0">
+          </div>
+        </div>
+        <div>
+          <span class="label">Counting jobs</span>
+          <div class="row" style="margin-top:6px">
+            <label class="small muted" for="evTau">Valley threshold</label>
+            <select id="evTau"><option value="0.05">5%</option><option value="0.1" selected>10%</option><option value="0.2">20%</option></select>
+          </div>
+          <label class="tog" style="margin-top:8px"><input type="checkbox" id="evBend"> Also allow bent paths (ES waypoint)</label>
+        </div>
+        <button class="btn primary" id="evRun">Release climbers</button>
+        <p class="small muted" id="evStatus" style="margin:0"></p>
+      </div>
+      <div class="panel stack">
+        <div class="verdict" id="evVerdict"><span class="muted">Results appear here when the climbers finish.</span></div>
+        <div><span class="label">Climbers (current parent image · activation)</span><div class="climbers" id="evClimbers" style="margin-top:6px"></div></div>
+        <div class="plots3">
+          <div><span class="label">Step size (log)</span><div id="evPlotStep"></div></div>
+          <div><span class="label">Success rate per window</span><div id="evPlotRate"></div></div>
+          <div><span class="label">Activation reached</span><div id="evPlotFit"></div></div>
+        </div>
+      </div>
+    </div>
+    <h3 style="margin-top:22px">Jobs found</h3>
+    <div class="jobcards" id="evJobs"></div>
+    <div id="evValleys" style="margin-top:16px"></div>
+    <div class="checks">
+      <h3>Check yourself</h3>
+      <details class="check"><summary>Why can a layer-0 neuron never have more than one job here?</summary><p>Its pre-activation is a weighted sum of pixels, which is linear. Over a convex region, a linear function has a single highest point. A layer-0 neuron that “fires for 3–7 digits” is one template that overlaps several digits.</p></details>
+      <details class="check"><summary>What does the 1/5 rule do when a climber nears a peak, and why?</summary><p>Near a peak most random steps go downhill, so fewer than 1 in 5 succeed and the step shrinks by c_down each window. Smaller steps let it fine-tune instead of jumping over the summit.</p></details>
+      <details class="check"><summary>Why do we need many climbers instead of one?</summary><p>One climber only finds the mountain it starts on. Separate jobs mean separate mountains, so you need starts spread across the landscape and then a way to tell whether their peaks are the same mountain. That’s the valley test.</p></details>
+      <details class="check"><summary>Two planted digits that look alike, like 4 and 9, came out as one job in every validation seed. Is that a failure?</summary><p>Not necessarily. The network implemented “4 or 9” as one shared shape. Labels say two jobs; the neuron’s landscape says one. That’s the essay’s “wrong lens” point in a controlled setting.</p></details>
+    </div>
+  </section>
+
+  <div class="loading" id="loading">Loading the network and 6,000 digits…</div>
+</div>
+
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const NTR = 4000, NTE = 2000;
+let D, NET, TEST, PCA;     // data, pretrained net, cached test activations, digit search space (Station 6)
+const redrawers = {};      // station -> function, re-run on theme change
+
+/* ---------- utilities ---------- */
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function randn(rng) { let u = 0; while (!u) u = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rng()); }
+const sigmoid = (z) => 1 / (1 + Math.exp(-z));
+function hexToRgb(h) { h = h.trim().replace("#", ""); if (h.length === 3) h = h.split("").map((c) => c + c).join(""); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+function tok(name) { return hexToRgb(getComputedStyle(document.documentElement).getPropertyValue(name)); }
+const mix = (a, b, t) => [0, 1, 2].map((i) => Math.round(a[i] + (b[i] - a[i]) * t));
+const raf = () => new Promise((r) => requestAnimationFrame(r));
+const tick = () => new Promise((r) => setTimeout(r, 0));
+function el(tag, attrs = {}, ...kids) { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else e.setAttribute(k, v); } kids.forEach((k) => e.append(k)); return e; }
+
+/* ---------- image drawing ---------- */
+function drawGray(canvas, arr, off = 0) {
+  const ctx = canvas.getContext("2d"), img = ctx.createImageData(28, 28);
+  for (let i = 0; i < 784; i++) { const v = Math.max(0, Math.min(255, arr[off + i] * 255)); img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v; img.data[i * 4 + 3] = 255; }
+  ctx.putImageData(img, 0, 0);
+}
+function drawSigned(canvas, arr) {
+  const ctx = canvas.getContext("2d"), img = ctx.createImageData(28, 28);
+  const pos = tok("--pos"), neg = tok("--neg"), base = tok("--panel");
+  let m = 0; for (let i = 0; i < 784; i++) m = Math.max(m, Math.abs(arr[i])); m = m || 1;
+  for (let i = 0; i < 784; i++) { const t = arr[i] / m; const c = mix(base, t >= 0 ? pos : neg, Math.min(1, Math.abs(t))); img.data.set([...c, 255], i * 4); }
+  ctx.putImageData(img, 0, 0);
+}
+function thumb(arr, off, caption) {
+  const c = el("canvas", { class: "px", width: 28, height: 28 }); drawGray(c, arr, off);
+  return el("div", { class: "thumb" }, c, el("span", { text: caption }));
+}
+function barChart(values, { height = 120, highlight = [] } = {}) {
+  const W = 440, H = height, padL = 8, padB = 18, padT = 14, n = values.length;
+  const lo = Math.min(0, ...values), hi = Math.max(0, ...values) || 1, span = hi - lo || 1;
+  const y = (v) => padT + (hi - v) / span * (H - padT - padB);
+  const bw = (W - padL * 2) / n;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Average activation per digit">`;
+  s += `<line class="axis" x1="${padL}" x2="${W - padL}" y1="${y(0)}" y2="${y(0)}"/>`;
+  values.forEach((v, i) => {
+    const x = padL + i * bw + bw * 0.15, top = Math.min(y(v), y(0)), h = Math.max(1, Math.abs(y(v) - y(0)));
+    s += `<rect class="bar${v < 0 ? " negv" : ""}" x="${x}" y="${top}" width="${bw * 0.7}" height="${h}" rx="2" opacity="${highlight.length && !highlight.includes(i) ? 0.45 : 1}"/>`;
+    s += `<text x="${x + bw * 0.35}" y="${H - 4}" text-anchor="middle">${i}</text>`;
+  });
+  s += `<text x="${W - padL}" y="10" text-anchor="end">max ${hi.toFixed(1)}</text></svg>`;
+  return s;
+}
+
+/* ---------- the network ---------- */
+// net = { sizes, W: [Float32Array out*in], b: [Float32Array out] }; forward returns pre-activations of every layer
+function forward(net, x, xOff = 0) {
+  const pres = []; let inp = x, inOff = xOff;
+  for (let l = 0; l < net.W.length; l++) {
+    const nIn = net.sizes[l], nOut = net.sizes[l + 1], W = net.W[l], b = net.b[l], pre = new Float32Array(nOut);
+    for (let j = 0; j < nOut; j++) { let s = b[j]; const r = j * nIn; for (let i = 0; i < nIn; i++) s += W[r + i] * inp[inOff + i]; pre[j] = s; }
+    pres.push(pre);
+    if (l < net.W.length - 1) { inp = pre.map((v) => (v > 0 ? v : 0)); inOff = 0; }
+  }
+  return pres;
+}
+// gradient of pre-activation (layer L, neuron n) with respect to the input image
+function inputGrad(net, pres, L, n) {
+  let g = new Float32Array(net.sizes[L + 1]); g[n] = 1;
+  for (let l = L; l >= 0; l--) {
+    const nIn = net.sizes[l], nOut = net.sizes[l + 1], W = net.W[l], gin = new Float32Array(nIn);
+    for (let j = 0; j < nOut; j++) { const gj = g[j]; if (!gj) continue; const r = j * nIn; for (let i = 0; i < nIn; i++) gin[i] += W[r + i] * gj; }
+    if (l > 0) { const p = pres[l - 1]; for (let i = 0; i < nIn; i++) if (p[i] <= 0) gin[i] = 0; }
+    g = gin;
+  }
+  return g;
+}
+const actOf = (L, pre) => (L < 2 ? Math.max(0, pre) : pre);   // hidden layers use ReLU; outputs are raw scores
+
+async function loadAll() {
+  const get = async (f) => { const r = await fetch(f); if (!r.ok) throw new Error(`Couldn't load ${f} (${r.status}).`); return r; };
+  // digits.png: one 784-pixel row per digit (4,000 training then 2,000 test), lossless greyscale
+  const [pngRes, jsonRes] = await Promise.all([get("digits.png"), get("model.json")]);
+  const bmp = await createImageBitmap(await pngRes.blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" });
+  const cv = el("canvas", { width: bmp.width, height: bmp.height }), cx = cv.getContext("2d", { willReadFrequently: true });
+  cx.drawImage(bmp, 0, 0);
+  const rgba = cx.getImageData(0, 0, bmp.width, bmp.height).data, px = new Uint8Array(rgba.length / 4);
+  for (let i = 0; i < px.length; i++) px[i] = rgba[i * 4];
+  const meta = await jsonRes.json(), lb = Uint8Array.from(meta.labels);
+  const raw = atob(meta.mlp_f32_le_base64), bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  const f = new Float32Array(bytes.buffer);
+  const b64f32 = (s) => { const r = atob(s), u = new Uint8Array(r.length); for (let i = 0; i < r.length; i++) u[i] = r.charCodeAt(i); return new Float32Array(u.buffer); };
+  if (meta.pca) PCA = { k: meta.pca.k, mean: b64f32(meta.pca.mean), U: b64f32(meta.pca.U), sd: b64f32(meta.pca.sd), radius: meta.pca.radius };
+  const toF = (off, n) => { const a = new Float32Array(n * 784); for (let i = 0; i < n * 784; i++) a[i] = px[off + i] / 255; return a; };
+  D = { trX: toF(0, NTR), trY: lb.subarray(0, NTR), teX: toF(NTR * 784, NTE), teY: lb.subarray(NTR, NTR + NTE) };
+  const sizes = [784, 64, 64, 10]; NET = { sizes, W: [], b: [] }; let o = 0;
+  for (let l = 0; l < 3; l++) { const n = sizes[l] * sizes[l + 1]; NET.W.push(f.subarray(o, o + n)); o += n; NET.b.push(f.subarray(o, o + sizes[l + 1])); o += sizes[l + 1]; }
+  // cache pre-activations of all test digits
+  TEST = { pre: [new Float32Array(NTE * 64), new Float32Array(NTE * 64), new Float32Array(NTE * 10)], correct: 0 };
+  for (let i = 0; i < NTE; i++) {
+    const pres = forward(NET, D.teX, i * 784);
+    pres.forEach((p, l) => TEST.pre[l].set(p, i * p.length));
+    if (argmax(pres[2]) === D.teY[i]) TEST.correct++;
+  }
+  // digit similarity (Station 4): cosine of centred class-mean images
+  const means = Array.from({ length: 10 }, () => new Float64Array(784)), counts = new Array(10).fill(0);
+  for (let i = 0; i < NTE; i++) { const c = D.teY[i]; counts[c]++; for (let p = 0; p < 784; p++) means[c][p] += D.teX[i * 784 + p]; }
+  means.forEach((m, c) => m.forEach((v, p) => (m[p] = v / counts[c])));
+  const grand = new Float64Array(784); means.forEach((m) => m.forEach((v, p) => (grand[p] += v / 10)));
+  means.forEach((m) => m.forEach((v, p) => (m[p] = v - grand[p])));
+  D.sim = means.map((a) => means.map((b) => { let d = 0, na = 0, nb = 0; for (let p = 0; p < 784; p++) { d += a[p] * b[p]; na += a[p] * a[p]; nb += b[p] * b[p]; } return d / Math.sqrt(na * nb); }));
+  let s = 0; for (let a = 0; a < 10; a++) for (let b = 0; b < 10; b++) if (a !== b) s += D.sim[a][b]; D.simBase = s / 90;
+}
+function argmax(a) { let k = 0; for (let i = 1; i < a.length; i++) if (a[i] > a[k]) k = i; return k; }
+function width(L) { return L < 2 ? 64 : 10; }
+function neuronActs(L, n) { const w = width(L), out = new Float32Array(NTE); for (let i = 0; i < NTE; i++) out[i] = actOf(L, TEST.pre[L][i * w + n]); return out; }
+function classProfile(acts, labels) { const s = new Array(10).fill(0), c = new Array(10).fill(0); for (let i = 0; i < acts.length; i++) { s[labels[i]] += acts[i]; c[labels[i]]++; } return s.map((v, k) => v / c[k]); }
+
+/* ---------- tabs ---------- */
+const TABS = ["start", "neurons", "microscope", "superposition", "squeeze", "system", "evolve"];
+const started = {};
+function showTab(name) {
+  if (!TABS.includes(name)) name = "start";
+  document.querySelectorAll("nav.tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+  TABS.forEach((t) => ($("#tab-" + t).hidden = t !== name));
+  if (history.replaceState) history.replaceState(null, "", "#" + name);
+  try { localStorage.setItem("nm-tab", name); } catch (e) {}
+  if (D && !started[name]) { started[name] = true; INIT[name]?.(); }
+}
+document.querySelectorAll("nav.tabs button").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
+document.querySelectorAll("[data-go]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); showTab(a.dataset.go); window.scrollTo(0, 0); }));
+
+/* =================================================================== STATION 1 */
+const insp = { L: 1, n: 0 };
+let padInput = null, padPres = null;
+const INIT = {};
+INIT.neurons = () => {
+  // neuron cells
+  [0, 1, 2].forEach((L) => {
+    const box = $("#cells" + L);
+    for (let n = 0; n < width(L); n++) {
+      const b = el("button", { class: "cell", "aria-label": `Layer ${L} neuron ${n}`, title: L === 2 ? `digit ${n}` : `neuron ${n}` });
+      if (L === 2) b.textContent = n;
+      b.addEventListener("click", () => { insp.L = L; insp.n = n; renderInspector(); paintCells(); });
+      box.append(b);
+    }
+  });
+  setupPad();
+  $("#inspPrev").addEventListener("click", () => { insp.n = (insp.n + width(insp.L) - 1) % width(insp.L); renderInspector(); paintCells(); });
+  $("#inspNext").addEventListener("click", () => { insp.n = (insp.n + 1) % width(insp.L); renderInspector(); paintCells(); });
+  $("#hypo").addEventListener("input", (e) => { try { localStorage.setItem(`nm-hypo-${insp.L}-${insp.n}`, e.target.value); } catch (err) {} });
+  loadTestDigit(7);
+  renderInspector();
+  redrawers.neurons = () => { renderInspector(); paintCells(); };
+};
+function paintCells() {
+  const pos = tok("--pos"), base = tok("--panel");
+  [0, 1, 2].forEach((L) => {
+    const cells = $("#cells" + L).children;
+    let vals = padPres ? Array.from(padPres[L], (v) => actOf(L, v)) : new Array(width(L)).fill(0);
+    if (L === 2 && padPres) { const m = Math.max(...padPres[2]); const e = padPres[2].map((v) => Math.exp(v - m)); const z = e.reduce((a, b) => a + b); vals = Array.from(e, (v) => v / z); }
+    const mx = Math.max(...vals) || 1;
+    for (let n = 0; n < cells.length; n++) {
+      const t = Math.max(0, vals[n] / mx);
+      const c = mix(base, pos, t);
+      cells[n].style.background = `rgb(${c})`;
+      cells[n].style.color = t > 0.55 ? "#fff" : "";
+      cells[n].classList.toggle("sel", L === insp.L && n === insp.n);
+    }
+  });
+}
+function runPad(x) {
+  padInput = x; padPres = forward(NET, x);
+  drawGray($("#padSmall"), x);
+  const logits = padPres[2], m = Math.max(...logits), e = logits.map((v) => Math.exp(v - m)), z = e.reduce((a, b) => a + b);
+  $("#predDigit").textContent = argmax(logits);
+  const probs = $("#probs"); probs.innerHTML = "";
+  e.forEach((v) => { const d = el("div"); d.style.height = Math.max(2, (v / z) * 100) + "%"; probs.append(d); });
+  paintCells();
+}
+let pad1;
+function loadTestDigit(i) { const x = testImage(i); pad1.load(x); runPad(x); }
+function testImage(i) { return D.teX.slice(i * 784, i * 784 + 784); }
+function setupPad() {
+  pad1 = makePad($("#pad"), runPad);
+  $("#padClear").addEventListener("click", () => { pad1.clear(); runPad(new Float32Array(784)); });
+  $("#padRandom").addEventListener("click", () => loadTestDigit(Math.floor(Math.random() * NTE)));
+}
+// a 280x280 drawing pad that hands an MNIST-style 28x28 input to onInput after each stroke
+function makePad(pad, onInput) {
+  const ctx = pad.getContext("2d"); let drawing = false, last = null;
+  const clear = () => { ctx.fillStyle = "#000"; ctx.fillRect(0, 0, 280, 280); };
+  clear();
+  const pt = (e) => { const r = pad.getBoundingClientRect(); return [(e.clientX - r.left) * 280 / r.width, (e.clientY - r.top) * 280 / r.height]; };
+  pad.addEventListener("pointerdown", (e) => { drawing = true; last = pt(e); pad.setPointerCapture(e.pointerId); stroke(last, last); });
+  pad.addEventListener("pointermove", (e) => { if (!drawing) return; const p = pt(e); stroke(last, p); last = p; });
+  const end = () => { if (drawing) { drawing = false; onInput(preprocess(pad)); } };
+  pad.addEventListener("pointerup", end); pad.addEventListener("pointercancel", end);
+  function stroke(a, b) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 20; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); }
+  return {
+    clear,
+    load(x) { const tmp = el("canvas", { width: 28, height: 28 }); drawGray(tmp, x); clear(); ctx.imageSmoothingEnabled = true; ctx.drawImage(tmp, 0, 0, 280, 280); },
+  };
+}
+// MNIST-style preprocessing: fit the ink into 20x20, then centre by centre of mass in 28x28
+function preprocess(pad) {
+  const src = pad.getContext("2d").getImageData(0, 0, 280, 280).data;
+  let x0 = 280, y0 = 280, x1 = -1, y1 = -1;
+  for (let y = 0; y < 280; y++) for (let x = 0; x < 280; x++) if (src[(y * 280 + x) * 4] > 30) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  if (x1 < 0) return new Float32Array(784);
+  const bw = x1 - x0 + 1, bh = y1 - y0 + 1, s = 20 / Math.max(bw, bh), dw = bw * s, dh = bh * s;
+  const place = (dx, dy) => { const c = el("canvas", { width: 28, height: 28 }), cx = c.getContext("2d"); cx.fillStyle = "#000"; cx.fillRect(0, 0, 28, 28); cx.imageSmoothingEnabled = true; cx.drawImage(pad, x0, y0, bw, bh, dx, dy, dw, dh); const d = cx.getImageData(0, 0, 28, 28).data; const a = new Float32Array(784); for (let i = 0; i < 784; i++) a[i] = d[i * 4] / 255; return a; };
+  let dx = 14 - dw / 2, dy = 14 - dh / 2, a = place(dx, dy);
+  let m = 0, mx = 0, my = 0; for (let i = 0; i < 784; i++) { m += a[i]; mx += a[i] * (i % 28); my += a[i] * Math.floor(i / 28); }
+  if (m > 0) a = place(dx + 13.5 - mx / m, dy + 13.5 - my / m);
+  return a;
+}
+function effectiveWeights(L, n) {
+  // linear view: chain the weight matrices back to pixels, ignoring where ReLUs switch off
+  let v = new Float32Array(NET.sizes[L]); const W = NET.W[L], nIn = NET.sizes[L];
+  for (let i = 0; i < nIn; i++) v[i] = W[n * nIn + i];
+  for (let l = L - 1; l >= 0; l--) { const ni = NET.sizes[l], no = NET.sizes[l + 1], Wl = NET.W[l], out = new Float32Array(ni); for (let j = 0; j < no; j++) { const g = v[j]; if (!g) continue; for (let i = 0; i < ni; i++) out[i] += Wl[j * ni + i] * g; } v = out; }
+  return v;
+}
+function renderInspector() {
+  const { L, n } = insp, acts = neuronActs(L, n);
+  $("#inspTitle").textContent = L === 2 ? `Output · digit ${n}` : `Layer ${L} · neuron ${n}`;
+  drawSigned($("#inspWeights"), effectiveWeights(L, n));
+  $("#weightLabel").textContent = L === 0 ? "Weights" : "Weights, traced to pixels";
+  $("#weightNote").textContent = L === 0 ? "Red pixels excite it, blue pixels inhibit it." : "A rough linear view through earlier layers. It ignores where ReLUs switch off, so treat it as a hint.";
+  const prof = classProfile(acts, D.teY);
+  const mx = Math.max(...prof);
+  const fav = prof.map((v, k) => [v, k]).sort((a, b) => b[0] - a[0]);
+  const many = L < 2 ? prof.filter((v) => mx > 0 && v >= 0.5 * mx).length : 1;
+  $("#inspBars").innerHTML = barChart(prof, { highlight: L < 2 && mx > 0 ? prof.map((v, k) => (v >= 0.5 * mx ? k : -1)).filter((k) => k >= 0) : [] });
+  const pills = $("#inspPills"); pills.innerHTML = "";
+  const maxAct = Math.max(...acts), firingFrac = acts.filter((v) => v > 0).length / NTE;
+  if (L < 2 && maxAct <= 0) pills.append(el("span", { class: "pill dead", text: "never fires · dead neuron" }));
+  else {
+    if (L < 2) { pills.append(el("span", { class: "pill", text: `fires for ${many} digit${many === 1 ? "" : "s"}` })); pills.append(el("span", { class: "pill good", text: `active on ${(firingFrac * 100).toFixed(0)}% of digits` })); }
+    else pills.append(el("span", { class: "pill good", text: `network accuracy ${(TEST.correct / NTE * 100).toFixed(1)}%` }));
+    pills.append(el("span", { class: "pill good", text: `favourite: ${fav[0][1]}, then ${fav[1][1]}` }));
+  }
+  const order = Array.from(acts.keys()).sort((a, b) => acts[b] - acts[a]);
+  const top = $("#inspTop"); top.innerHTML = "";
+  order.slice(0, 10).forEach((i) => top.append(thumb(D.teX, i * 784, acts[i].toFixed(1))));
+  const weak = $("#inspWeak"); weak.innerHTML = "";
+  const firing = order.filter((i) => acts[i] > 0);
+  if (firing.length > 10) {
+    const sortedVals = firing.map((i) => acts[i]).sort((a, b) => a - b), level = sortedVals[Math.floor(sortedVals.length * 0.25)];
+    firing.slice().sort((a, b) => Math.abs(acts[a] - level) - Math.abs(acts[b] - level)).slice(0, 10).forEach((i) => weak.append(thumb(D.teX, i * 784, acts[i].toFixed(1))));
+  } else weak.append(el("p", { class: "small muted", text: L === 2 ? "Output scores are never zero, so this view is less useful here." : "Too few firings to show." }));
+  let h = ""; try { h = localStorage.getItem(`nm-hypo-${L}-${n}`) || ""; } catch (e) {}
+  $("#hypo").value = h;
+}
+
+/* =================================================================== STATION 2 */
+let fvToken = 0;
+INIT.microscope = () => {
+  $("#fvInk").addEventListener("input", (e) => ($("#fvInkVal").textContent = e.target.value));
+  $("#fvLayer").addEventListener("change", () => { $("#fvNeuron").max = $("#fvLayer").value === "2" ? 9 : 63; });
+  $("#fvRun").addEventListener("click", runFV);
+  redrawers.microscope = () => {};
+  runFV();
+};
+function blur3(src) {
+  const k = [1, 2, 1], out = new Float32Array(784);
+  for (let r = 0; r < 28; r++) for (let c = 0; c < 28; c++) {
+    let s = 0;
+    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const rr = r + dr, cc = c + dc; if (rr < 0 || rr > 27 || cc < 0 || cc > 27) continue; s += src[rr * 28 + cc] * k[dr + 1] * k[dc + 1]; }
+    out[r * 28 + c] = s / 16;
+  }
+  return out;
+}
+function roll(src, dr, dc) { const out = new Float32Array(784); for (let r = 0; r < 28; r++) for (let c = 0; c < 28; c++) out[((r + dr + 28) % 28) * 28 + ((c + dc + 28) % 28)] = src[r * 28 + c]; return out; }
+function makeFV(L, n, cfg, seed) {
+  const rng = mulberry32(seed * 7919 + 1), p = new Float32Array(784), m = new Float32Array(784), v = new Float32Array(784);
+  for (let i = 0; i < 784; i++) p[i] = randn(rng) * 0.1 - 2;
+  let t = 0;
+  const image = () => { const s = p.map(sigmoid); return cfg.blur ? blur3(s) : s; };
+  return {
+    image,
+    step() {
+      t++;
+      const s = p.map(sigmoid), img = cfg.blur ? blur3(s) : s;
+      const dr = cfg.jitter ? Math.floor(rng() * 5) - 2 : 0, dc = cfg.jitter ? Math.floor(rng() * 5) - 2 : 0;
+      const shown = cfg.jitter ? roll(img, dr, dc) : img;
+      const gShown = inputGrad(NET, forward(NET, shown), L, n);
+      let G = cfg.jitter ? roll(gShown, -dr, -dc) : gShown;
+      for (let i = 0; i < 784; i++) G[i] = -G[i] + cfg.ink / 784;    // loss = -activation + ink * mean(pixels)
+      if (cfg.blur) G = blur3(G);                                     // blur is symmetric, so it is its own transpose
+      for (let i = 0; i < 784; i++) {
+        const g = G[i] * s[i] * (1 - s[i]);
+        m[i] = 0.9 * m[i] + 0.1 * g; v[i] = 0.999 * v[i] + 0.001 * g * g;
+        p[i] -= 0.05 * (m[i] / (1 - 0.9 ** t)) / (Math.sqrt(v[i] / (1 - 0.999 ** t)) + 1e-8);
+      }
+    },
+  };
+}
+async function runFV() {
+  const token = ++fvToken, L = +$("#fvLayer").value, n = Math.min(+$("#fvNeuron").value || 0, width(L) - 1), seed = +$("#fvSeed").value || 0;
+  const cfg = { blur: $("#fvBlur").checked, jitter: $("#fvJitter").checked, ink: +$("#fvInk").value };
+  const naive = makeFV(L, n, { blur: false, jitter: false, ink: 0 }, seed), mine = makeFV(L, n, cfg, seed);
+  const acts = Array.from({ length: NTE }, (_, i) => TEST.pre[L][i * width(L) + n]);
+  const best = argmax(acts), sorted = acts.slice().sort((a, b) => b - a);
+  drawGray($("#fvReal"), D.teX, best * 784);
+  const realMax = sorted[0], realTypical = sorted[Math.floor(NTE * 0.01)];
+  $("#fvRun").disabled = true;
+  for (let it = 0; it < 400; it += 10) {
+    if (token !== fvToken) return;
+    for (let k = 0; k < 10; k++) { naive.step(); mine.step(); }
+    const a = naive.image(), b = mine.image();
+    drawGray($("#fvNaive"), a); drawGray($("#fvReg"), b);
+    const an = forward(NET, a)[L][n], bn = forward(NET, b)[L][n];
+    renderMeters([["Naive image", an, ""], ["Your microscope", bn, ""], ["Best real digit", realMax, "real"], ["Top 1% of real digits", realTypical, "real"]]);
+    await raf();
+  }
+  $("#fvRun").disabled = false;
+  const an = forward(NET, naive.image())[L][n], bn = forward(NET, mine.image())[L][n];
+  const what = L === 2 ? `the “${n}” output` : `layer ${L} neuron ${n}`;
+  $("#fvVerdict").textContent = an > realMax
+    ? `The naive image drives ${what} to ${an.toFixed(1)}, past every real digit (${realMax.toFixed(1)}), yet it looks like static. A high score alone proves nothing. Judge the tool by whether its picture teaches you something.`
+    : `Here the naive image scores ${an.toFixed(1)} against ${realMax.toFixed(1)} for the best real digit. Compare how legible each picture is.`;
+}
+function renderMeters(rows) {
+  const mx = Math.max(...rows.map((r) => r[1]), 1e-6), box = $("#fvMeters"); box.innerHTML = "";
+  rows.forEach(([name, v, kind]) => {
+    const fill = el("div", { class: "fill" + (kind ? " real" : "") }); fill.style.width = Math.max(0, v / mx * 100) + "%";
+    box.append(el("div", { class: "meter" }, el("span", { text: name }), el("div", { class: "track" }, fill), el("span", { class: "mono", text: v.toFixed(1) })));
+  });
+}
+
+/* =================================================================== STATION 3 */
+const toy = { run: 0 };
+INIT.superposition = () => {
+  const upd = () => { $("#toySVal").textContent = (+$("#toyS").value).toFixed(2); $("#toyNVal").textContent = $("#toyN").value; $("#toyIVal").textContent = (+$("#toyI").value).toFixed(2); markChips(); };
+  ["#toyS", "#toyN", "#toyI"].forEach((id) => { $(id).addEventListener("input", upd); $(id).addEventListener("change", trainToy); });
+  document.querySelectorAll("[data-s]").forEach((b) => b.addEventListener("click", () => { $("#toyS").value = b.dataset.s; upd(); trainToy(); }));
+  $("#toyRetrain").addEventListener("click", trainToy);
+  upd();
+  redrawers.superposition = () => toy.W && drawToy();
+  trainToy();
+};
+function markChips() { document.querySelectorAll("[data-s]").forEach((b) => b.setAttribute("aria-pressed", String(Math.abs(+b.dataset.s - +$("#toyS").value) < 0.001))); }
+async function trainToy() {
+  const run = ++toy.run, n = +$("#toyN").value, S = +$("#toyS").value, decay = +$("#toyI").value;
+  const rng = mulberry32(42 + n), imp = Array.from({ length: n }, (_, i) => decay ** i);
+  const W = new Float32Array(2 * n).map(() => randn(rng) * 0.5), b = new Float32Array(n);
+  const P = [W, b], M = P.map((a) => new Float32Array(a.length)), V = P.map((a) => new Float32Array(a.length));
+  Object.assign(toy, { W, b, n, imp });
+  const B = 256, steps = 4000, x = new Float32Array(B * n);
+  for (let t = 1; t <= steps; t++) {
+    for (let i = 0; i < B * n; i++) x[i] = rng() < S ? 0 : rng();
+    const gW = new Float32Array(2 * n), gb = new Float32Array(n); let loss = 0;
+    for (let s = 0; s < B; s++) {
+      const xs = x.subarray(s * n, s * n + n); let h0 = 0, h1 = 0;
+      for (let k = 0; k < n; k++) { h0 += W[k] * xs[k]; h1 += W[n + k] * xs[k]; }
+      let dh0 = 0, dh1 = 0;
+      for (let i = 0; i < n; i++) {
+        const pre = W[i] * h0 + W[n + i] * h1 + b[i], out = pre > 0 ? pre : 0, d = out - xs[i];
+        loss += imp[i] * d * d;
+        const g = pre > 0 ? 2 * imp[i] * d / (B * n) : 0;
+        gb[i] += g; gW[i] += g * h0; gW[n + i] += g * h1; dh0 += g * W[i]; dh1 += g * W[n + i];
+      }
+      for (let k = 0; k < n; k++) { gW[k] += dh0 * xs[k]; gW[n + k] += dh1 * xs[k]; }
+    }
+    [gW, gb].forEach((g, pi) => { const p = P[pi], m = M[pi], v = V[pi]; for (let i = 0; i < p.length; i++) { m[i] = 0.9 * m[i] + 0.1 * g[i]; v[i] = 0.999 * v[i] + 0.001 * g[i] * g[i]; p[i] -= 0.01 * (m[i] / (1 - 0.9 ** t)) / (Math.sqrt(v[i] / (1 - 0.999 ** t)) + 1e-8); } });
+    if (t % 40 === 0 || t === steps) {
+      toy.step = t; toy.loss = loss / (B * n); drawToy();
+      await raf(); if (run !== toy.run) return;
+    }
+  }
+}
+function drawToy() {
+  const { W, n } = toy, c = $("#toyCanvas"), ctx = c.getContext("2d"), S = c.width, mid = S / 2, sc = S / 3.2;
+  const ink = getComputedStyle(document.documentElement), col = (v) => ink.getPropertyValue(v).trim();
+  ctx.clearRect(0, 0, S, S);
+  ctx.strokeStyle = col("--line"); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, mid); ctx.lineTo(S, mid); ctx.moveTo(mid, 0); ctx.lineTo(mid, S); ctx.stroke();
+  ctx.beginPath(); ctx.arc(mid, mid, sc, 0, Math.PI * 2); ctx.setLineDash([8, 10]); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = col("--muted"); ctx.font = "26px 'IBM Plex Mono', monospace";
+  ctx.fillText("neuron A →", S - 190, mid - 14); ctx.save(); ctx.translate(mid + 30, 34); ctx.fillText("↑ neuron B", 0, 0); ctx.restore();
+  ctx.fillText("length 1", mid + sc * 0.72, mid + sc * 0.72 + 30);
+  const pos = tok("--pos"), neg = tok("--neg");
+  let stored = 0;
+  for (let i = 0; i < n; i++) {
+    const x = W[i], y = W[n + i], len = Math.hypot(x, y); if (len > 0.5) stored++;
+    const cc = mix(pos, neg, n > 1 ? i / (n - 1) : 0), color = `rgb(${cc})`;
+    const ex = mid + x * sc, ey = mid - y * sc;
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 7; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(mid, mid); ctx.lineTo(ex, ey); ctx.stroke();
+    if (len > 0.08) { const a = Math.atan2(-(y), x); ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex - 26 * Math.cos(a - 0.4), ey - 26 * Math.sin(a - 0.4)); ctx.lineTo(ex - 26 * Math.cos(a + 0.4), ey - 26 * Math.sin(a + 0.4)); ctx.closePath(); ctx.fill(); }
+    ctx.font = "600 28px 'IBM Plex Mono', monospace";
+    const lx = mid + x * sc * 1.0 + (len > 0.08 ? 22 * x / len : 14), ly = mid - y * sc + (len > 0.08 ? -22 * y / len : 26 + i * 26);
+    ctx.fillText("f" + i, Math.min(S - 50, Math.max(6, lx - 12)), Math.min(S - 8, Math.max(30, ly + 8)));
+  }
+  $("#toyStored").textContent = `${stored} of ${n} (with only 2 neurons)`;
+  $("#toyStep").textContent = `${toy.step} / 4000`;
+  $("#toyLoss").textContent = toy.loss.toFixed(5);
+  let rows = `<thead><tr><th></th>${Array.from({ length: n }, (_, i) => `<th>f${i}</th>`).join("")}</tr></thead><tbody>`;
+  ["A", "B"].forEach((name, r) => { rows += `<tr><td class="muted">neuron ${name}</td>${Array.from({ length: n }, (_, i) => { const v = W[r * n + i]; return `<td class="num" style="color:${Math.abs(v) > 0.3 ? (v > 0 ? "var(--pos)" : "var(--neg)") : "var(--muted)"}">${v.toFixed(2)}</td>`; }).join("")}</tr>`; });
+  $("#toyTable").innerHTML = rows + "</tbody>";
+  $("#toyNote").textContent = stored > 2
+    ? `Each neuron carries strong weights from several unrelated features. Studied alone, it would look polysemantic, and here it truly is. That’s the case sparse autoencoders were built for.`
+    : `Only as many features as neurons are stored, each with its own direction. Every neuron has one job. Increase sparsity and watch this change.`;
+}
+
+/* =================================================================== STATION 4 */
+const SQ_WIDTHS = [64, 16, 8, 4, 2];
+const sq = { width: 8, busy: false, runs: [] };
+INIT.squeeze = () => {
+  const box = $("#sqWidths");
+  SQ_WIDTHS.forEach((w) => { const b = el("button", { class: "chip", "aria-pressed": String(w === sq.width), text: String(w) }); b.addEventListener("click", () => { sq.width = w; box.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", String(+c.textContent === w))); }); box.append(b); });
+  $("#sqBase").textContent = (D.simBase >= 0 ? "+" : "") + D.simBase.toFixed(3);
+  $("#sqTrain").addEventListener("click", trainSqueeze);
+  redrawers.squeeze = () => sq.last && renderSqCards(sq.last);
+  trainSqueeze();
+};
+async function trainSqueeze() {
+  if (sq.busy) return; sq.busy = true; $("#sqTrain").disabled = true;
+  const k = sq.width, seed = +$("#sqSeed").value || 0, epochs = Math.max(1, Math.min(20, +$("#sqEpochs").value || 5));
+  const rng = mulberry32(seed * 1000 + k);
+  const u = (n, bound) => new Float32Array(n).map(() => (rng() * 2 - 1) * bound);
+  const W1 = u(k * 784, 1 / 28), b1 = u(k, 1 / 28), W2 = u(10 * k, 1 / Math.sqrt(k)), b2 = u(10, 1 / Math.sqrt(k));
+  const P = [W1, b1, W2, b2], M = P.map((a) => new Float32Array(a.length)), V = P.map((a) => new Float32Array(a.length)), G = P.map((a) => new Float32Array(a.length));
+  const B = 32, lr = 3e-3, steps = epochs * Math.ceil(NTR / B); let t = 0;
+  const h = new Float32Array(k), pre = new Float32Array(k), lg = new Float32Array(10), dh = new Float32Array(k);
+  for (let ep = 0; ep < epochs; ep++) {
+    const perm = Array.from({ length: NTR }, (_, i) => i); for (let i = NTR - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [perm[i], perm[j]] = [perm[j], perm[i]]; }
+    for (let s0 = 0; s0 < NTR; s0 += B) {
+      G.forEach((g) => g.fill(0)); const bs = Math.min(B, NTR - s0);
+      for (let s = s0; s < s0 + bs; s++) {
+        const off = perm[s] * 784, y = D.trY[perm[s]];
+        for (let j = 0; j < k; j++) pre[j] = b1[j];
+        for (let p = 0; p < 784; p++) { const xv = D.trX[off + p]; if (!xv) continue; for (let j = 0; j < k; j++) pre[j] += W1[j * 784 + p] * xv; }
+        for (let j = 0; j < k; j++) h[j] = pre[j] > 0 ? pre[j] : 0;
+        let mx = -Infinity; for (let c = 0; c < 10; c++) { let z = b2[c]; for (let j = 0; j < k; j++) z += W2[c * k + j] * h[j]; lg[c] = z; if (z > mx) mx = z; }
+        let Z = 0; for (let c = 0; c < 10; c++) { lg[c] = Math.exp(lg[c] - mx); Z += lg[c]; }
+        dh.fill(0);
+        for (let c = 0; c < 10; c++) { const d = (lg[c] / Z - (c === y ? 1 : 0)) / bs; G[3][c] += d; for (let j = 0; j < k; j++) { G[2][c * k + j] += d * h[j]; dh[j] += d * W2[c * k + j]; } }
+        for (let j = 0; j < k; j++) { if (pre[j] <= 0) continue; const d = dh[j]; G[1][j] += d; }
+        for (let p = 0; p < 784; p++) { const xv = D.trX[off + p]; if (!xv) continue; for (let j = 0; j < k; j++) if (pre[j] > 0) G[0][j * 784 + p] += dh[j] * xv; }
+      }
+      t++;
+      P.forEach((p, pi) => { const g = G[pi], m = M[pi], v = V[pi]; for (let i = 0; i < p.length; i++) { m[i] = 0.9 * m[i] + 0.1 * g[i]; v[i] = 0.999 * v[i] + 0.001 * g[i] * g[i]; p[i] -= lr * (m[i] / (1 - 0.9 ** t)) / (Math.sqrt(v[i] / (1 - 0.999 ** t)) + 1e-8); } });
+      if (t % 25 === 0) { $("#sqProg").style.width = (t / steps * 100) + "%"; $("#sqStatus").textContent = `Training width ${k}: epoch ${ep + 1} of ${epochs}`; await tick(); }
+    }
+  }
+  // evaluate on the test digits
+  const net = { sizes: [784, k, 10], W: [W1, W2], b: [b1, b2] };
+  const acts = new Float32Array(NTE * k); let correct = 0;
+  for (let i = 0; i < NTE; i++) { const pres = forward(net, D.teX, i * 784); for (let j = 0; j < k; j++) acts[i * k + j] = Math.max(0, pres[0][j]); if (argmax(pres[1]) === D.teY[i]) correct++; }
+  const neurons = [];
+  for (let j = 0; j < k; j++) {
+    const a = Array.from({ length: NTE }, (_, i) => acts[i * k + j]);
+    if (Math.max(...a) <= 0) { neurons.push({ j, dead: true }); continue; }
+    const prof = classProfile(a, D.teY), fav = prof.map((v, c) => [v, c]).sort((x, y) => y[0] - x[0]).map((e) => e[1]);
+    neurons.push({ j, a, prof, fav, sim: D.sim[fav[0]][fav[1]], w: W1.subarray(j * 784, j * 784 + 784) });
+  }
+  const alive = neurons.filter((nn) => !nn.dead), meanSim = alive.reduce((s, nn) => s + nn.sim, 0) / Math.max(1, alive.length);
+  const run = { k, seed, acc: correct / NTE, meanSim, neurons };
+  sq.runs.unshift(run); sq.last = run;
+  renderRuns(); renderSqCards(run);
+  $("#sqProg").style.width = "100%"; $("#sqStatus").textContent = `Done: width ${k}, ${(run.acc * 100).toFixed(1)}% on test digits.`;
+  sq.busy = false; $("#sqTrain").disabled = false;
+}
+function renderRuns() {
+  $("#sqRuns").innerHTML = sq.runs.map((r) => {
+    const d = r.meanSim - D.simBase;
+    return `<tr><td class="num">${r.k}</td><td class="num">${r.seed}</td><td class="num">${(r.acc * 100).toFixed(1)}%</td><td class="num">${r.meanSim >= 0 ? "+" : ""}${r.meanSim.toFixed(3)}</td><td><span class="pill ${d > 0.05 ? "good" : "dead"}">${d > 0.05 ? "groups look-alikes" : "near random"}</span></td></tr>`;
+  }).join("");
+}
+function renderSqCards(run) {
+  $("#sqCardsTitle").textContent = `Neurons of the width-${run.k} network (seed ${run.seed})`;
+  const box = $("#sqCards"); box.innerHTML = "";
+  run.neurons.forEach((nn) => {
+    if (nn.dead) { box.append(el("div", { class: "ncard" }, el("b", { text: `Neuron ${nn.j}` }), el("span", { class: "pill dead", text: "never fires · dead" }))); return; }
+    const wc = el("canvas", { class: "px", width: 28, height: 28 }); drawSigned(wc, nn.w);
+    const head = el("div", {}, el("b", { text: `Neuron ${nn.j}` }), el("div", { class: "small muted" }));
+    head.lastChild.innerHTML = `Favourites <b class="mono">${nn.fav[0]}</b> and <b class="mono">${nn.fav[1]}</b> · similarity <span class="mono">${nn.sim >= 0 ? "+" : ""}${nn.sim.toFixed(2)}</span>`;
+    const chart = el("div"); chart.innerHTML = barChart(nn.prof, { height: 80, highlight: [nn.fav[0], nn.fav[1]] });
+    const order = Array.from(nn.a.keys()).sort((x, y) => nn.a[y] - nn.a[x]).slice(0, 6);
+    const th = el("div", { class: "thumbs" }); order.forEach((i) => th.append(thumb(D.teX, i * 784, String(D.teY[i]))));
+    box.append(el("div", { class: "ncard" }, el("div", { class: "top" }, wc, head), chart, th));
+  });
+}
+
+/* =================================================================== STATION 5 */
+const s5 = { ko: [new Uint8Array(64), new Uint8Array(64)], interp: {} };
+function randomOfClass(c) { const idx = []; for (let i = 0; i < NTE; i++) if (c < 0 || D.teY[i] === c) idx.push(i); return idx[Math.floor(Math.random() * idx.length)]; }
+function firstOfClass(c) { for (let i = 0; i < NTE; i++) if (D.teY[i] === c) return i; return 0; }
+function makeCells(box, L, onClick) {
+  for (let n = 0; n < 64; n++) {
+    const c = onClick ? el("button", { class: "cell", "aria-label": `Layer ${L} neuron ${n}`, title: `layer ${L} · neuron ${n}` }) : el("span", { class: "cell static", title: `layer ${L} · neuron ${n}` });
+    if (onClick) c.addEventListener("click", () => onClick(n));
+    box.append(c);
+  }
+}
+INIT.system = () => {
+  s5.pad = makePad($("#pad5"), setS5Input);
+  [0, 1].forEach((L) => {
+    makeCells($("#sw" + L), L); makeCells($("#swI" + L), L);
+    makeCells($("#ko" + L), L, (n) => { s5.ko[L][n] ^= 1; renderKO(); });
+  });
+  const strip = $("#gains");
+  for (let d = 0; d < 10; d++) {
+    const b = el("button", { class: "gain", "aria-pressed": "false", "aria-label": `Gain map for digit ${d}` }, el("canvas", { class: "px", width: 28, height: 28 }), el("span", { text: String(d) }));
+    b.addEventListener("click", () => { s5.sel = d; renderS5A(); });
+    strip.append(b);
+  }
+  $("#s5Random").addEventListener("click", () => loadS5(randomOfClass(+$("#s5Class").value)));
+  $("#s5Clear").addEventListener("click", () => { s5.pad.clear(); setS5Input(new Float32Array(784)); });
+  ["#s5From", "#s5To"].forEach((id) => $(id).addEventListener("change", () => pickInterp()));
+  $("#s5New").addEventListener("click", () => pickInterp());
+  $("#s5T").addEventListener("input", renderInterp);
+  $("#koGreedy").addEventListener("click", greedyKO);
+  $("#koReset").addEventListener("click", () => { s5.ko.forEach((k) => k.fill(0)); renderKO(); });
+  ["#tLr", "#tBeta", "#tKappa"].forEach((id) => $(id).addEventListener("input", renderTrain));
+  loadS5(firstOfClass(3));
+  pickInterp(firstOfClass(3), firstOfClass(5));
+  renderTrain();
+  redrawers.system = () => { renderS5A(); renderInterp(); renderKO(); renderTrain(); };
+};
+function loadS5(i) { const x = testImage(i); s5.pad.load(x); setS5Input(x); }
+function setS5Input(x) {
+  s5.x = x; s5.pres = forward(NET, x); s5.lin = linearModel(s5.pres); s5.sel = argmax(s5.pres[2]);
+  s5.ko.forEach((k) => k.fill(0));
+  renderS5A(); renderKO();
+}
+// Fix the switches, then multiply the chain out: A = W2·D1·W1·D0·W0 (10 x 784) and the matching bias
+function linearModel(pres) {
+  const [W0, W1, W2] = NET.W, [b0, b1, b2] = NET.b;
+  const on0 = Array.from(pres[0], (v) => (v > 0 ? 1 : 0)), on1 = Array.from(pres[1], (v) => (v > 0 ? 1 : 0));
+  const M = new Float64Array(10 * 64);   // W2·D1·W1·D0
+  for (let d = 0; d < 10; d++) for (let i = 0; i < 64; i++) { if (!on0[i]) continue; let s = 0; for (let j = 0; j < 64; j++) if (on1[j]) s += W2[d * 64 + j] * W1[j * 64 + i]; M[d * 64 + i] = s; }
+  const A = new Float32Array(10 * 784);
+  for (let d = 0; d < 10; d++) for (let i = 0; i < 64; i++) { const m = M[d * 64 + i]; if (!m) continue; for (let p = 0; p < 784; p++) A[d * 784 + p] += m * W0[i * 784 + p]; }
+  const beff = new Float64Array(10);
+  for (let d = 0; d < 10; d++) {
+    let s = b2[d];
+    for (let j = 0; j < 64; j++) { if (!on1[j]) continue; let t = b1[j]; for (let i = 0; i < 64; i++) if (on0[i]) t += W1[j * 64 + i] * b0[i]; s += W2[d * 64 + j] * t; }
+    beff[d] = s;
+  }
+  return { A, beff, on0, on1 };
+}
+function renderS5A() {
+  const { x, pres, lin } = s5; if (!x) return;
+  drawGray($("#s5Small"), x);
+  const pred = argmax(pres[2]); $("#s5Pred").textContent = pred;
+  [0, 1].forEach((L) => {
+    const cells = $("#sw" + L).children, on = L ? lin.on1 : lin.on0;
+    for (let n = 0; n < 64; n++) cells[n].className = "cell static" + (on[n] ? " on" : "");
+    $("#swCount" + L).textContent = `${on.reduce((a, b) => a + b, 0)} of 64 on`;
+  });
+  let maxGap = 0; const linOut = new Float64Array(10);
+  for (let d = 0; d < 10; d++) { let s = lin.beff[d]; for (let p = 0; p < 784; p++) s += lin.A[d * 784 + p] * x[p]; linOut[d] = s; maxGap = Math.max(maxGap, Math.abs(s - pres[2][d])); }
+  $("#s5Check").innerHTML = `<b>Check:</b> the network scores “${pred}” at <span class="mono">${pres[2][pred].toFixed(4)}</span>; the linear model gives <span class="mono">${linOut[pred].toFixed(4)}</span>. Largest gap across all 10 scores: <span class="mono">${maxGap.toExponential(1)}</span>, which is rounding error.`;
+  const btns = $("#gains").children;
+  for (let d = 0; d < 10; d++) { drawSigned(btns[d].querySelector("canvas"), lin.A.subarray(d * 784, d * 784 + 784)); btns[d].setAttribute("aria-pressed", String(d === s5.sel)); }
+  const d = s5.sel, ranked = Array.from(pres[2]).map((v, k) => [v, k]).sort((a, b) => b[0] - a[0]);
+  const e = d === pred ? ranked[1][1] : pred;
+  const Ad = lin.A.subarray(d * 784, d * 784 + 784), Ae = lin.A.subarray(e * 784, e * 784 + 784);
+  const contrib = new Float32Array(784), contrast = new Float32Array(784); let sum = 0;
+  for (let p = 0; p < 784; p++) { contrib[p] = Ad[p] * x[p]; contrast[p] = (Ad[p] - Ae[p]) * x[p]; sum += contrib[p]; }
+  drawSigned($("#s5Gain"), Ad); drawSigned($("#s5Contrib"), contrib); drawSigned($("#s5Contrast"), contrast);
+  $("#s5GainLbl").textContent = `Gains to “${d}”`;
+  $("#s5ContrastLbl").textContent = `Why ${d} rather than ${e}`;
+  const bias = lin.beff[d];
+  $("#s5Sum").textContent = `score(${d}) = ${sum.toFixed(2)} from the pixels ${bias >= 0 ? "+" : "−"} ${Math.abs(bias).toFixed(2)} bias = ${(sum + bias).toFixed(2)}`;
+}
+
+function pickInterp(ia, ib) {
+  if (typeof ia !== "number") { ia = randomOfClass(+$("#s5From").value); ib = randomOfClass(+$("#s5To").value); }
+  const xa = testImage(ia), xb = testImage(ib), N = 240, path = [];
+  for (let k = 0; k <= N; k++) {
+    const t = k / N, x = new Float32Array(784);
+    for (let p = 0; p < 784; p++) x[p] = (1 - t) * xa[p] + t * xb[p];
+    const pres = forward(NET, x), pat = new Uint8Array(128);
+    for (let n = 0; n < 64; n++) { pat[n] = pres[0][n] > 0 ? 1 : 0; pat[64 + n] = pres[1][n] > 0 ? 1 : 0; }
+    path.push({ t, x, logits: Array.from(pres[2]), pat });
+  }
+  const kinks = [];
+  for (let k = 1; k <= N; k++) if (path[k].pat.some((v, q) => v !== path[k - 1].pat[q])) kinks.push(k);
+  s5.interp = { path, kinks, ca: D.teY[ia], cb: D.teY[ib] };
+  drawGray($("#s5A"), xa); drawGray($("#s5B"), xb);
+  renderInterp();
+}
+function niceStep(raw) { const p = 10 ** Math.floor(Math.log10(raw)), m = raw / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
+function renderInterp() {
+  const I = s5.interp; if (!I.path) return;
+  const N = I.path.length - 1, k = Math.round(+$("#s5T").value / 100 * N), cur = I.path[k], start = I.path[0];
+  drawGray($("#s5Mid"), cur.x);
+  $("#s5TVal").textContent = `t = ${(k / N).toFixed(2)}`;
+  let flips = 0;
+  [0, 1].forEach((L) => {
+    const cells = $("#swI" + L).children;
+    for (let n = 0; n < 64; n++) { const q = L * 64 + n, f = cur.pat[q] !== start.pat[q]; if (f) flips++; cells[n].className = "cell static" + (f ? " flip" : cur.pat[q] ? " on" : ""); }
+  });
+  const crossed = I.kinks.filter((j) => j <= k).length;
+  $("#s5Stats").innerHTML = `Guess here: <b class="mono">${argmax(cur.logits)}</b> · switches flipped since the start: <b class="mono">${flips}</b> of 128 · switch changes passed: <b class="mono">${crossed}</b> of <span class="mono">${I.kinks.length}</span> on the whole walk`;
+  const W = 640, H = 300, pl = 40, pr = 14, pt = 12, pb = 34;
+  let lo = Infinity, hi = -Infinity; I.path.forEach((p) => p.logits.forEach((v) => { lo = Math.min(lo, v); hi = Math.max(hi, v); }));
+  const X = (t) => pl + t * (W - pl - pr), Y = (v) => pt + (hi - v) / (hi - lo) * (H - pt - pb);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Digit scores along the walk">`;
+  const step = niceStep((hi - lo) / 5);
+  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) s += `<line class="gridl" x1="${pl}" x2="${W - pr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text x="${pl - 6}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${+v.toFixed(1)}</text>`;
+  I.kinks.forEach((j) => (s += `<line class="kink" x1="${X(j / N).toFixed(1)}" x2="${X(j / N).toFixed(1)}" y1="${H - pb}" y2="${H - pb + 8}"/>`));
+  const order = [...Array(10).keys()].filter((d) => d !== I.ca && d !== I.cb).concat(I.ca === I.cb ? [I.ca] : [I.cb, I.ca]);
+  order.forEach((d) => { const cls = d === I.ca ? "line a" : d === I.cb ? "line b" : "line"; s += `<polyline class="${cls}" points="${I.path.map((p) => `${X(p.t).toFixed(1)},${Y(p.logits[d]).toFixed(1)}`).join(" ")}"/>`; });
+  s += `<line class="cursor" x1="${X(k / N)}" x2="${X(k / N)}" y1="${pt}" y2="${H - pb}"/>`;
+  s += `<text x="${pl}" y="${H - 6}">start: a ${I.ca}</text><text x="${W - pr}" y="${H - 6}" text-anchor="end">end: a ${I.cb}</text><text x="${(pl + W - pr) / 2}" y="${H - 6}" text-anchor="middle">position along the walk (t)</text><text x="${pl + 6}" y="${pt + 10}">score</text></svg>`;
+  $("#s5Chart").innerHTML = s;
+}
+
+function forwardKO(x, ko) {
+  const pres = []; let inp = x;
+  for (let l = 0; l < 3; l++) {
+    const nIn = NET.sizes[l], nOut = NET.sizes[l + 1], W = NET.W[l], b = NET.b[l], pre = new Float32Array(nOut);
+    for (let j = 0; j < nOut; j++) { let s = b[j]; const r = j * nIn; for (let i = 0; i < nIn; i++) s += W[r + i] * inp[i]; pre[j] = s; }
+    pres.push(pre);
+    if (l < 2) inp = pre.map((v, i) => (v > 0 && !ko[l][i] ? v : 0));
+  }
+  return pres;
+}
+const lead = (out, t) => out[t] - Math.max(...Array.from(out).filter((_, d) => d !== t));
+function koEffects(t) {
+  const pres = forwardKO(s5.x, s5.ko), base = lead(pres[2], t), out = [];
+  for (const L of [0, 1]) for (let n = 0; n < 64; n++) {
+    if (s5.ko[L][n] || pres[L][n] <= 0) continue;      // already off: knocking it out changes nothing
+    s5.ko[L][n] = 1; const o = forwardKO(s5.x, s5.ko)[2]; s5.ko[L][n] = 0;
+    out.push({ L, n, drop: base - lead(o, t) });
+  }
+  return out.sort((a, b) => b.drop - a.drop);
+}
+function renderKO() {
+  if (!s5.x) return;
+  const t = argmax(s5.pres[2]), pres = forwardKO(s5.x, s5.ko), out = pres[2], guess = argmax(out);
+  drawGray($("#koSmall"), s5.x);
+  $("#koGuess").textContent = guess;
+  const m = Math.max(...out), e = Array.from(out, (v) => Math.exp(v - m)), z = e.reduce((a, b) => a + b);
+  const probs = $("#koProbs"); probs.innerHTML = "";
+  e.forEach((v) => { const dv = el("div"); dv.style.height = Math.max(2, (v / z) * 100) + "%"; probs.append(dv); });
+  const nKO = s5.ko[0].reduce((a, b) => a + b, 0) + s5.ko[1].reduce((a, b) => a + b, 0);
+  $("#koStatus").innerHTML = nKO === 0 ? `Nothing knocked out. The network says <b>${t}</b>.`
+    : guess !== t ? `With <b>${nKO}</b> of 128 neurons knocked out, the answer changed from <b>${t}</b> to <b>${guess}</b>.`
+    : `<b>${nKO}</b> knocked out. Still <b>${t}</b>, with a lead of <span class="mono">${lead(out, t).toFixed(2)}</span> (it started at <span class="mono">${lead(s5.pres[2], t).toFixed(2)}</span>).`;
+  [0, 1].forEach((L) => {
+    const cells = $("#ko" + L).children;
+    for (let n = 0; n < 64; n++) { const k = s5.ko[L][n]; cells[n].className = "cell" + (k ? " ko" : pres[L][n] > 0 ? " on" : " idle"); cells[n].textContent = k ? "×" : ""; }
+  });
+  const eff = koEffects(t), mx = Math.max(1e-6, ...eff.map((q) => Math.abs(q.drop)));
+  $("#koHelpLbl").textContent = `Biggest helpers for “${t}”`;
+  const row = (q) => {
+    const fill = el("div", { class: "fill" + (q.drop < 0 ? " neg" : "") }); fill.style.width = (Math.abs(q.drop) / mx * 100) + "%";
+    const b = el("button", { class: "rankrow", title: "Knock this neuron out" }, el("span", { class: "mono", text: `L${q.L} · n${q.n}` }), el("div", { class: "track" }, fill), el("span", { class: "mono", text: (q.drop >= 0 ? "−" : "+") + Math.abs(q.drop).toFixed(2) }));
+    b.addEventListener("click", () => { s5.ko[q.L][q.n] = 1; renderKO(); });
+    return b;
+  };
+  const help = $("#koHelp"), opp = $("#koOpp"); help.innerHTML = ""; opp.innerHTML = "";
+  eff.filter((q) => q.drop > 0).slice(0, 8).forEach((q) => help.append(row(q)));
+  eff.filter((q) => q.drop < 0).slice(-5).reverse().forEach((q) => opp.append(row(q)));
+  if (!help.children.length) help.append(el("p", { class: "small muted", text: "No single knockout reduces the lead any further." }));
+  if (!opp.children.length) opp.append(el("p", { class: "small muted", text: "No active neuron is pushing against this answer." }));
+}
+async function greedyKO() {
+  const t = argmax(s5.pres[2]), btn = $("#koGreedy"); btn.disabled = true;
+  for (let k = 0; k < 128; k++) {
+    if (argmax(forwardKO(s5.x, s5.ko)[2]) !== t) break;
+    const eff = koEffects(t); if (!eff.length) break;
+    s5.ko[eff[0].L][eff[0].n] = 1;
+    renderKO(); await raf();
+  }
+  renderKO(); btn.disabled = false;
+}
+
+function poles(lr, beta, k) {
+  const a = 1 + beta - lr * k, disc = a * a - 4 * beta;
+  const z = disc < 0 ? [[a / 2, Math.sqrt(-disc) / 2], [a / 2, -Math.sqrt(-disc) / 2]] : [[(a + Math.sqrt(disc)) / 2, 0], [(a - Math.sqrt(disc)) / 2, 0]];
+  const mags = z.map(([re, im]) => Math.hypot(re, im)), mag = Math.max(...mags), dom = z[mags.indexOf(mag)];
+  const kind = mag >= 1 ? "unstable" : disc < 0 ? "underdamped" : dom[0] < 0 ? "flips sign" : "overdamped";
+  return { z, mag, kind };
+}
+const KIND_TEXT = {
+  unstable: "unstable: grows every step and training diverges",
+  underdamped: "underdamped: overshoots and rings, then settles",
+  overdamped: "overdamped: creeps in without overshooting",
+  "flips sign": "overshoots so far it flips sign every step (discrete-time only)",
+};
+function renderTrain() {
+  const lr = +$("#tLr").value, beta = +$("#tBeta").value, kappa = +$("#tKappa").value;
+  $("#tLrVal").textContent = lr.toFixed(3); $("#tBetaVal").textContent = beta.toFixed(2); $("#tKappaVal").textContent = kappa;
+  const ks = [1, kappa], th = [-2.2, 1.3], v = [0, 0], traj = [[...th]];
+  for (let s = 0; s < 60; s++) {
+    for (let i = 0; i < 2; i++) { v[i] = beta * v[i] - lr * ks[i] * th[i]; th[i] += v[i]; }
+    traj.push([...th]); if (Math.abs(th[0]) > 1e4 || Math.abs(th[1]) > 1e4) break;
+  }
+  const modes = ks.map((k) => poles(lr, beta, k));
+  const box = $("#tModes"); box.innerHTML = "";
+  modes.forEach((m, i) => {
+    const sw = el("span", { class: "swatch" }); sw.style.background = i ? "var(--pos)" : "var(--neg)";
+    const pill = el("span", { class: "pill" + (m.kind === "unstable" ? "" : m.kind === "underdamped" || m.kind === "flips sign" ? " dead" : " good"), text: m.kind });
+    const head = el("div", { class: "row" }, sw, el("b", { text: i ? `Stiff direction (k = ${kappa})` : "Gentle direction (k = 1)" }), pill);
+    const detail = el("div", { class: "small muted", text: `${KIND_TEXT[m.kind]}. Largest |pole| ${m.mag.toFixed(3)}: the error is multiplied by about ${m.mag.toFixed(2)} each step.` });
+    box.append(el("div", {}, head, detail));
+  });
+  const lrMax = 2 * (1 + beta) / kappa;
+  $("#tLimit").textContent = `Stability limit for the stiff direction: lr < 2(1 + β)/k = ${lrMax.toFixed(3)}. The stiffest direction always sets the limit for the whole system.`;
+  drawBowl(traj, kappa); drawPoles(modes); drawResponse(traj);
+}
+function drawBowl(traj, kappa) {
+  const c = $("#bowl"), ctx = c.getContext("2d"), Wd = c.width, Ht = c.height, sc = 170, cx = Wd / 2, cy = Ht / 2;
+  const css = getComputedStyle(document.documentElement), col = (n) => css.getPropertyValue(n).trim();
+  const P = ([a, b]) => [cx + a * sc, cy - b * sc];
+  ctx.clearRect(0, 0, Wd, Ht);
+  ctx.strokeStyle = col("--line"); ctx.lineWidth = 2;
+  [0.05, 0.2, 0.5, 1, 2, 3.5, 5].forEach((lv) => { ctx.beginPath(); ctx.ellipse(cx, cy, Math.sqrt(2 * lv) * sc, Math.sqrt(2 * lv / kappa) * sc, 0, 0, Math.PI * 2); ctx.stroke(); });
+  ctx.fillStyle = col("--muted"); ctx.font = "22px 'IBM Plex Mono', monospace";
+  ctx.fillText("gentle direction →", Wd - 250, cy + 30); ctx.fillText("↑ stiff direction", cx + 12, 28);
+  ctx.strokeStyle = col("--ink"); ctx.lineWidth = 3; ctx.beginPath();
+  traj.forEach((p, i) => { const [x, y] = P(p); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }); ctx.stroke();
+  ctx.fillStyle = col("--ink");
+  traj.forEach((p) => { const [x, y] = P(p); if (x > -20 && x < Wd + 20 && y > -20 && y < Ht + 20) { ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill(); } });
+  const [sx, sy] = P(traj[0]); ctx.fillStyle = col("--pos"); ctx.beginPath(); ctx.arc(sx, sy, 10, 0, Math.PI * 2); ctx.fill();
+  ctx.fillText("start", sx - 24, sy - 18);
+  ctx.strokeStyle = col("--ink"); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx - 10, cy - 10); ctx.lineTo(cx + 10, cy + 10); ctx.moveTo(cx + 10, cy - 10); ctx.lineTo(cx - 10, cy + 10); ctx.stroke();
+  ctx.fillStyle = col("--muted"); ctx.fillText("minimum", cx + 14, cy - 12);
+}
+function drawPoles(modes) {
+  const S = 220, c = S / 2, sc = S / 3.4, clamp = (v) => Math.max(-1.6, Math.min(1.6, v));
+  let s = `<svg viewBox="0 0 ${S} ${S}" width="100%" role="img" aria-label="Poles in the z-plane">`;
+  s += `<line class="gridl" x1="0" x2="${S}" y1="${c}" y2="${c}"/><line class="gridl" x1="${c}" x2="${c}" y1="0" y2="${S}"/>`;
+  s += `<circle class="uc" cx="${c}" cy="${c}" r="${sc}"/><text x="${c + sc + 3}" y="${c - 4}">1</text><text x="${c - sc - 3}" y="${c - 4}" text-anchor="end">−1</text><text x="${S - 4}" y="${c + 14}" text-anchor="end">Re</text><text x="${c + 4}" y="12">Im</text>`;
+  modes.forEach((m, i) => m.z.forEach(([re, im]) => {
+    const x = c + clamp(re) * sc, y = c - clamp(im) * sc, r = 6;
+    s += `<path class="pole${i + 1}" d="M${x - r} ${y - r}L${x + r} ${y + r}M${x + r} ${y - r}L${x - r} ${y + r}"/>`;
+  }));
+  $("#tPoles").innerHTML = s + "</svg>";
+}
+function drawResponse(traj) {
+  const W = 420, H = 220, pl = 30, pr = 8, pt = 10, pb = 22, lim = 2.5, n = 60;
+  const X = (i) => pl + i / n * (W - pl - pr), Y = (v) => pt + (lim - Math.max(-lim, Math.min(lim, v))) / (2 * lim) * (H - pt - pb);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Weights over training steps">`;
+  [-2, -1, 0, 1, 2].forEach((v) => (s += `<line class="gridl" x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pl - 5}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`));
+  [0, 20, 40, 60].forEach((i) => (s += `<text x="${X(i)}" y="${H - 6}" text-anchor="middle">${i}</text>`));
+  [0, 1].forEach((d) => (s += `<polyline class="line ${d ? "a" : "b"}" points="${traj.map((p, i) => `${X(i).toFixed(1)},${Y(p[d]).toFixed(1)}`).join(" ")}"/>`));
+  $("#tResp").innerHTML = s + `<text x="${W - pr}" y="${H - 6}" text-anchor="end">step</text></svg>`;
+}
+
+/* =================================================================== STATION 6 */
+// ES(1+1) with the 1/5 rule, following the course's es1115: windowed success count, step = fraction of each
+// variable's range, clip to bounds, offspring replaces parent only if strictly better (we minimize -activation).
+const EV_PRESETS = { hw3: { c_up: 1.5, c_down: 0.85 }, schwefel: { c_up: 1 / 0.82, c_down: 0.82 } };
+const ev = { run: 0 };
+function projectZ(z) {
+  let r = 0; for (let c = 0; c < PCA.k; c++) r += (z[c] / PCA.sd[c]) ** 2;
+  const s = Math.min(1, PCA.radius / Math.sqrt(r || 1e-12));
+  return z.map((v) => v * s);
+}
+function decodeZ(z) {
+  const zp = projectZ(z), x = Float32Array.from(PCA.mean);
+  for (let c = 0; c < PCA.k; c++) { const zc = zp[c]; if (!zc) continue; const row = c * 784; for (let p = 0; p < 784; p++) x[p] += PCA.U[row + p] * zc; }
+  for (let p = 0; p < 784; p++) x[p] = x[p] < 0 ? 0 : x[p] > 1 ? 1 : x[p];
+  return x;
+}
+function preAct(L, n, x) {
+  let h = x;
+  for (let l = 0; l < L; l++) {
+    const nIn = NET.sizes[l], nOut = NET.sizes[l + 1], W = NET.W[l], b = NET.b[l], o = new Float32Array(nOut);
+    for (let j = 0; j < nOut; j++) { let s = b[j]; const r = j * nIn; for (let i = 0; i < nIn; i++) s += W[r + i] * h[i]; o[j] = s > 0 ? s : 0; }
+    h = o;
+  }
+  const nIn = NET.sizes[L], W = NET.W[L]; let s = NET.b[L][n];
+  for (let i = 0; i < nIn; i++) s += W[n * nIn + i] * h[i];
+  return s;
+}
+const JOB_COLORS = ["--pos", "--neg", "--ok", "--ink", "--muted"];
+const jobColor = (j) => (j < 0 ? "transparent" : `var(${JOB_COLORS[Math.min(j, JOB_COLORS.length - 1)]})`);
+INIT.evolve = () => {
+  $("#evLayer").addEventListener("change", () => { const L = +$("#evLayer").value; $("#evNeuron").max = L === 2 ? 9 : 63; if (+$("#evNeuron").value > +$("#evNeuron").max) $("#evNeuron").value = 3; });
+  $("#evRun").addEventListener("click", runEvolve);
+  redrawers.evolve = () => ev.last && renderEvolveResult(ev.last);
+  if (!PCA) { $("#evStatus").textContent = "The digit search space didn’t load, so this station can’t run."; $("#evRun").disabled = true; return; }
+  runEvolve();
+};
+async function runEvolve() {
+  const token = ++ev.run, L = +$("#evLayer").value, n = Math.min(+$("#evNeuron").value || 0, width(L) - 1);
+  const preset = EV_PRESETS[$("#evPreset").value], R = +$("#evR").value, MaxGen = Math.max(100, +$("#evGen").value || 800);
+  const WindowSize = Math.max(5, +$("#evWin").value || 20), stepSize_i = +$("#evStep").value || 0.2, seed = +$("#evSeed").value || 0;
+  const tau = +$("#evTau").value, bend = $("#evBend").checked, k = PCA.k;
+  const low = Array.from(PCA.sd, (s) => -3 * s), high = Array.from(PCA.sd, (s) => 3 * s), range = high.map((h, c) => h - low[c]);
+  const f = (z) => preAct(L, n, decodeZ(z));
+  const chains = Array.from({ length: R }, (_, r) => {
+    const rng = mulberry32(seed * 7919 + r * 104729 + 1), xp = low.map((lo, c) => lo + rng() * range[c]);
+    return { rng, xp, p_val: -f(xp), stepSize: stepSize_i, successCnt: 0, steps: [[0, stepSize_i]], rates: [], fits: [[0, 0]], job: -1 };
+  });
+  chains.forEach((ch) => (ch.fits[0][1] = -ch.p_val));
+  const box = $("#evClimbers"); box.innerHTML = "";
+  chains.forEach((ch, r) => { const c = el("canvas", { class: "px", width: 28, height: 28 }); ch.canvas = c; ch.label = el("span", { text: "" }); box.append(el("div", { class: "climber" }, c, ch.label)); });
+  $("#evJobs").innerHTML = ""; $("#evValleys").innerHTML = "";
+  $("#evVerdict").innerHTML = `<span class="muted">Climbing…</span>`;
+  $("#evRun").disabled = true;
+  const perFrame = 20;
+  for (let g = 1; g <= MaxGen; g++) {
+    for (const ch of chains) {
+      if ((g % WindowSize) === 0) {                              // update stepsize using 1/5 rule
+        ch.rates.push([g, ch.successCnt / WindowSize]);
+        if (ch.successCnt > WindowSize * 0.2) ch.stepSize *= preset.c_up;
+        else if (ch.successCnt < WindowSize * 0.2) ch.stepSize *= preset.c_down;
+        ch.successCnt = 0;
+        ch.steps.push([g, ch.stepSize]);
+      }
+      const xo = ch.xp.map((v, c) => Math.min(high[c], Math.max(low[c], v + randn(ch.rng) * ch.stepSize * range[c])));
+      const o_val = -f(xo);
+      if (o_val < ch.p_val) { ch.xp = xo; ch.p_val = o_val; ch.successCnt++; }
+      if ((g % WindowSize) === 0) ch.fits.push([g, -ch.p_val]);
+    }
+    if (g % perFrame === 0 || g === MaxGen) {
+      if (token !== ev.run) return;
+      chains.forEach((ch) => { drawGray(ch.canvas, decodeZ(ch.xp)); ch.label.textContent = (-ch.p_val).toFixed(1); });
+      if (g % (perFrame * 5) === 0 || g === MaxGen) drawEvolvePlots(chains, MaxGen);
+      $("#evStatus").textContent = `Generation ${g} of ${MaxGen}`;
+      await raf();
+    }
+  }
+  $("#evStatus").textContent = bend ? "Counting jobs (testing bent paths too)…" : "Counting jobs…"; await raf();
+  const peaks = chains.map((ch) => projectZ(ch.xp)), values = chains.map((ch) => -ch.p_val);
+  const jobs = countJobsJS(f, peaks, values, tau, bend ? { low, high, range } : null);
+  if (token !== ev.run) return;
+  jobs.forEach((job, j) => job.members.forEach((m) => (chains[m].job = j)));
+  const acts = neuronActs(L, n), prof = classProfile(acts, D.teY), mx = Math.max(...prof);
+  const labelCount = L < 2 ? prof.filter((v) => mx > 0 && v >= 0.5 * mx).length : 1;
+  ev.last = { L, n, chains, jobs, peaks, values, f, labelCount, MaxGen, tau, bend };
+  renderEvolveResult(ev.last);
+  $("#evRun").disabled = false;
+  $("#evStatus").textContent = `Done: ${R} climbers × ${MaxGen} generations = ${(R * MaxGen).toLocaleString()} evaluations.`;
+}
+function valleyDepthJS(f, za, zb, fa, fb, n = 48) {
+  let mn = Infinity; for (let i = 1; i <= n; i++) { const t = i / (n + 1); mn = Math.min(mn, f(za.map((v, c) => v + t * (zb[c] - v)))); }
+  const lower = Math.min(fa, fb); return Math.max(0, (lower - mn) / Math.max(lower, 1e-12));
+}
+function passDepthJS(f, za, zb, fa, fb, box, seed) {
+  // ES(1+1) 1/5 search for the waypoint w that keeps the path za -> w -> zb highest
+  const rng = mulberry32(seed), t = Array.from({ length: 24 }, (_, i) => (i + 1) / 25);
+  const pathMin = (w) => { const wp = projectZ(w); let mn = Infinity; for (const s of t) { mn = Math.min(mn, f(za.map((v, c) => v + s * (wp[c] - v))), f(wp.map((v, c) => v + s * (zb[c] - v)))); } return mn; };
+  let xp = za.map((v, c) => (v + zb[c]) / 2), p_val = -pathMin(xp), stepSize = 0.2, succ = 0;
+  for (let g = 1; g <= 150; g++) {
+    if (g % 10 === 0) { if (succ > 2) stepSize *= 1.5; else if (succ < 2) stepSize *= 0.85; succ = 0; }
+    const xo = xp.map((v, c) => Math.min(box.high[c], Math.max(box.low[c], v + randn(rng) * stepSize * box.range[c])));
+    const o = -pathMin(xo); if (o < p_val) { xp = xo; p_val = o; succ++; }
+  }
+  const lower = Math.max(Math.min(fa, fb), 1e-12); return { depth: Math.max(0, (lower + p_val) / lower), w: projectZ(xp) };
+}
+function countJobsJS(f, Z, values, tau, bend, rho = 0.5, compareWith = 3) {
+  const order = values.map((v, i) => [v, i]).filter((q) => q[0] > 0).sort((a, b) => b[0] - a[0]).map((q) => q[1]);
+  const jobs = [];
+  const same = (i, m) => valleyDepthJS(f, Z[i], Z[m], values[i], values[m]) < tau || (bend && passDepthJS(f, Z[i], Z[m], values[i], values[m], bend, i * 1000 + m + 7).depth < tau);
+  for (const i of order) {
+    const job = jobs.find((jb) => jb.members.slice(0, compareWith).some((m) => same(i, m)));
+    if (job) job.members.push(i); else jobs.push({ members: [i] });
+  }
+  const best = order.length ? values[order[0]] : 0;
+  jobs.forEach((jb) => { jb.peak = jb.members[0]; jb.value = values[jb.peak]; jb.major = jb.value >= rho * best; });
+  return jobs;
+}
+function lineSvg(series, { W = 300, H = 150, logY = false, yMax = null, yMin = null, xMax, refY = null, yTicks = null }) {
+  const pl = 34, pr = 6, pt = 8, pb = 18, tr = (v) => (logY ? Math.log10(Math.max(v, 1e-9)) : v);
+  let lo = Infinity, hi = -Infinity; series.forEach((s) => s.pts.forEach(([, v]) => { lo = Math.min(lo, tr(v)); hi = Math.max(hi, tr(v)); }));
+  if (yMin !== null) lo = tr(yMin); if (yMax !== null) hi = tr(yMax); if (hi - lo < 1e-9) { hi += 1; lo -= 1; }
+  const X = (g) => pl + g / xMax * (W - pl - pr), Y = (v) => pt + (hi - tr(v)) / (hi - lo) * (H - pt - pb);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img">`;
+  const ticks = yTicks || [lo, (lo + hi) / 2, hi].map((v) => (logY ? 10 ** v : v));
+  ticks.forEach((v) => { s += `<line class="gridl" x1="${pl}" x2="${W - pr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text x="${pl - 4}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${logY ? v.toExponential(0) : +v.toFixed(2)}</text>`; });
+  if (refY !== null) s += `<line class="ref" x1="${pl}" x2="${W - pr}" y1="${Y(refY)}" y2="${Y(refY)}"/>`;
+  series.forEach((ser) => { if (ser.pts.length) s += `<polyline class="${ser.cls}" style="stroke:${ser.color}" points="${ser.pts.map(([g, v]) => `${X(g).toFixed(1)},${Y(v).toFixed(1)}`).join(" ")}"/>`; });
+  s += `<text x="${pl}" y="${H - 4}">0</text><text x="${W - pr}" y="${H - 4}" text-anchor="end">${xMax} gens</text></svg>`;
+  return s;
+}
+function drawEvolvePlots(chains, MaxGen) {
+  const col = (ch) => (ch.job >= 0 ? jobColor(ch.job) : "var(--muted)");
+  $("#evPlotStep").innerHTML = lineSvg(chains.map((ch) => ({ pts: ch.steps, cls: "thin", color: col(ch) })), { logY: true, xMax: MaxGen });
+  const G = chains[0].rates.length, mean = Array.from({ length: G }, (_, i) => [chains[0].rates[i][0], chains.reduce((a, ch) => a + ch.rates[i][1], 0) / chains.length]);
+  $("#evPlotRate").innerHTML = lineSvg([{ pts: mean, cls: "thick", color: "var(--ink)" }], { yMin: 0, yMax: 0.6, refY: 0.2, xMax: MaxGen, yTicks: [0, 0.2, 0.4, 0.6] });
+  $("#evPlotFit").innerHTML = lineSvg(chains.map((ch) => ({ pts: ch.fits, cls: "thin", color: col(ch) })), { xMax: MaxGen });
+}
+function renderEvolveResult(res) {
+  const { L, n, chains, jobs, peaks, values, f, labelCount } = res;
+  const major = jobs.filter((j) => j.major), name = L === 2 ? `Output “${n}”` : `Layer ${L} · neuron ${n}`;
+  if (!jobs.length) { $("#evVerdict").innerHTML = `<span>${name} never fires anywhere in the digit space, so it has no job here.</span>`; return; }
+  $("#evVerdict").innerHTML = `<div><div class="label">${name}</div><div class="big">${major.length} job${major.length === 1 ? "" : "s"}</div></div>
+    <div class="small">${jobs.length - major.length ? `plus ${jobs.length - major.length} minor peak${jobs.length - major.length === 1 ? "" : "s"} (under half the best)<br>` : ""}
+    Station 1’s label count says: fires for <b>${labelCount}</b> digit${labelCount === 1 ? "" : "s"}${L === 0 ? "<br>Layer 0 is linear in the input, so it always has one peak." : ""}</div>`;
+  chains.forEach((ch) => (ch.canvas.style.borderColor = jobColor(ch.job)));
+  drawEvolvePlots(chains, res.MaxGen);
+  const cards = $("#evJobs"); cards.innerHTML = "";
+  jobs.forEach((jb, j) => {
+    const x = decodeZ(peaks[jb.peak]), grad = inputGrad(NET, forward(NET, x), L, n), contrib = grad.map((g, p) => g * x[p]);
+    const ci = el("canvas", { class: "px", width: 28, height: 28 }), cc = el("canvas", { class: "px", width: 28, height: 28 });
+    drawGray(ci, x); drawSigned(cc, contrib);
+    const card = el("div", { class: "jobcard" },
+      el("div", { class: "row", style: "justify-content:space-between" }, el("b", { text: `Job ${j + 1}` }), el("span", { class: "pill" + (jb.major ? "" : " dead"), text: jb.major ? "major" : "minor" })),
+      el("div", { class: "pair" }, el("figure", {}, el("span", { class: "label", text: "Peak image" }), ci), el("figure", {}, el("span", { class: "label", text: "What drives it" }), cc)),
+      el("div", { class: "small muted", text: `Peak activation ${jb.value.toFixed(2)} · reached by ${jb.members.length} of ${chains.length} climbers` }));
+    card.style.borderTopColor = jobColor(j);
+    cards.append(card);
+  });
+  const vbox = $("#evValleys"); vbox.innerHTML = "";
+  if (major.length > 1) {
+    vbox.append(el("span", { class: "label", text: "Valley check between major jobs: activation along the straight path" }));
+    const grid = el("div", { class: "plots3", style: "margin-top:6px" });
+    for (let a = 0; a < major.length; a++) for (let b = a + 1; b < major.length && grid.children.length < 6; b++) {
+      const za = peaks[major[a].peak], zb = peaks[major[b].peak], pts = [];
+      for (let i = 0; i <= 40; i++) { const t = i / 40; pts.push([i, f(za.map((v, c) => v + t * (zb[c] - v)))]); }
+      const lower = Math.min(major[a].value, major[b].value), dip = Math.max(0, (lower - Math.min(...pts.map((p) => p[1]))) / lower);
+      const ja = jobs.indexOf(major[a]), jbI = jobs.indexOf(major[b]);
+      const wrap = el("div", {}, el("div", { class: "small", text: `Job ${ja + 1} → Job ${jbI + 1}: dips ${(dip * 100).toFixed(0)}% below the lower peak` }));
+      const svg = el("div"); svg.innerHTML = lineSvg([{ pts, cls: "thick", color: "var(--ink)" }], { xMax: 40, refY: lower * (1 - res.tau), H: 120 }).replace("40 gens", "path →");
+      wrap.append(svg); grid.append(wrap);
+    }
+    vbox.append(grid);
+    vbox.append(el("p", { class: "small muted", text: `Green dashed line: ${(res.tau * 100).toFixed(0)}% below the lower peak. A path that drops under it crosses a valley, so the peaks are separate jobs.${res.bend ? " These jobs also failed the bent-path test: no high pass connects them." : ""}` }));
+  }
+}
+
+/* ---------- theme changes: redraw canvases that read colour tokens ---------- */
+function redrawAll() { Object.values(redrawers).forEach((f) => f()); }
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+/* ---------- network diagram on the Start page (no data needed) ---------- */
+(function drawNetDiagram() {
+  const cols = [
+    { x: 60, label: "Pixels", sub: "784", n: 7, gap: true },
+    { x: 220, label: "Layer 0", sub: "64 neurons", n: 6, gap: true },
+    { x: 380, label: "Layer 1", sub: "64 neurons", n: 6, gap: true },
+    { x: 540, label: "Output", sub: "10 digits", n: 10, gap: false },
+  ];
+  const top = 46, span = 220, ys = (c) => Array.from({ length: c.n }, (_, i) => top + (i + 0.5) * span / c.n);
+  let s = `<svg viewBox="0 0 600 300">`;
+  for (let k = 0; k < 3; k++) ys(cols[k]).forEach((y1) => ys(cols[k + 1]).forEach((y2) => (s += `<line class="edge" x1="${cols[k].x}" y1="${y1}" x2="${cols[k + 1].x}" y2="${y2}"/>`)));
+  cols.forEach((c, k) => {
+    s += `<text class="head" x="${c.x}" y="18" text-anchor="middle">${c.label}</text><text x="${c.x}" y="34" text-anchor="middle">${c.sub}</text>`;
+    ys(c).forEach((y, i) => {
+      const hot = (k === 3 && i === 3) || (k === 1 && (i === 1 || i === 4)) || (k === 2 && i === 2);
+      if (c.gap && i === Math.floor(c.n / 2)) { s += `<text x="${c.x}" y="${y + 4}" text-anchor="middle">⋮</text>`; return; }
+      s += `<circle class="node${hot ? " hot" : ""}" cx="${c.x}" cy="${y}" r="${k === 3 ? 8 : 9}"/>`;
+      if (k === 3) s += `<text x="${c.x + 16}" y="${y + 4}">${i}</text>`;
+    });
+  });
+  s += `<text x="300" y="292" text-anchor="middle">Each line is a weight. Filled circles are neurons firing for a drawn “3”.</text></svg>`;
+  document.getElementById("netfig").innerHTML = s;
+})();
+
+/* ---------- boot ---------- */
+(async () => {
+  let first = (location.hash || "").slice(1);
+  if (!TABS.includes(first)) { try { first = localStorage.getItem("nm-tab") || "start"; } catch (e) { first = "start"; } }
+  showTab(first);
+  try {
+    await loadAll();
+    $("#loading").remove();
+    started[first] = true; INIT[first]?.();
+  } catch (err) {
+    $("#loading").textContent = `The digit data didn’t load: ${err.message} Reload the page to try again.`;
+  }
+})();
+</script>

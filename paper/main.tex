@@ -1,0 +1,195 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[hidelinks]{hyperref}
+\usepackage{natbib}
+\newtheorem{proposition}{Proposition}
+
+\title{How Many Jobs Does a Neuron Have?\\Counting Activation Peaks with a (1+1) Evolution Strategy}
+% TODO(author): confirm name and affiliation
+\author{Arun Tejaswi\\\textit{[Affiliation]}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A neuron that responds to several unrelated inputs is called polysemantic, and how common such neurons are is debated: the superposition view holds that networks pack unrelated features into shared neurons, while a recent counter-argument holds that most neurons have one job that our labels describe badly. Existing measures of polysemanticity rely on labels or on learned decompositions. We propose a label-free measure: treat a neuron's pre-activation as a landscape over a digit-like input space, release many independent ES(1+1) climbers with Rechenberg's 1/5 success rule, and count the distinct peaks they reach, merging two peaks unless the path between them crosses a valley (the hill-valley test from multimodal evolutionary optimization). We show that a first-layer ReLU neuron always has exactly one peak over a convex input region, so separate jobs require depth. On MNIST multilayer perceptrons with planted neurons whose job counts we control, the probe recovers the exact count for 67\% of neurons and finds 88\% of the planted digits, and it counts every planted pair of look-alike digits (\{4,9\}, \{7,9\}) as a single job. Allowing bent paths between peaks merges many genuinely distinct planted digits, showing that ``separate jobs'' are often one connected region of input space. Applied to unplanted networks, the label count exceeds the probe count for \input{figures/num_label_over.tex}of neurons. Shrinking a neuron's own layer makes it respond to more digits without creating more separate jobs, which is consistent with coarsening rather than superposition. As required for our course setting, we also compare KerasTuner (random, Hyperband, Bayesian), ES(1+1) 1/5 and a binary GA for finding compact MNIST networks.
+\end{abstract}
+
+\section{Introduction}
+Interpretability research often asks what a single neuron does. A common answer is that many neurons are \emph{polysemantic}: a famous vision neuron appeared to respond to both cats and cars \citep{olah2020zoom}. The superposition hypothesis explains this as networks storing more features than they have neurons, which toy models show is possible when features are sparse \citep{elhage2022toy}, and it motivated decomposition methods such as sparse autoencoders \citep{bricken2023monosemanticity}. A recent essay argues the opposite: that most of this polysemanticity came from weak tools and the wrong lens, and that the cats-and-cars neuron is in fact a V-shape detector \citep{cammarata2026clean}.
+
+Deciding between these views requires counting how many jobs a neuron has without presupposing the answer. The usual count, ``how many classes make the neuron fire'', presupposes that classes are the right units. Clustering a neuron's top-activating examples \citep{nguyen2016multifaceted} depends on the dataset and the clustering. We instead count the \emph{peaks} of the neuron's response over a space of plausible inputs. One job should be one mountain; several unrelated jobs should be several mountains separated by valleys.
+
+Finding all the mountains of a black-box function is a multimodal optimization problem, the setting evolutionary computation has long studied. We use the simplest evolution strategy, ES(1+1) with the 1/5 success rule \citep{rechenberg1973,schwefel1981}, run from many random starts, and the hill-valley test \citep{maree2018hillvalley} to decide which peaks belong together. Our contributions are:
+\begin{enumerate}
+\item A label-free probe that counts a neuron's jobs, and a simple proof that first-layer ReLU neurons always have exactly one.
+\item A validation on planted neurons with known job counts, which quantifies the probe's accuracy and its failure modes, and shows that the answer depends on whether jobs connected by a curved path count as one.
+\item Two findings on unplanted MNIST networks: label counts overstate the number of jobs for most neurons, and squeezing a layer makes its neurons coarser rather than more polysemantic.
+\item A hyperparameter-optimization comparison (KerasTuner, ES, GA) for compact networks, whose selected networks we also probe.
+\end{enumerate}
+
+\section{Related work}
+\textbf{Feature visualization.} Activation maximization synthesizes inputs that excite a neuron \citep{erhan2009visualizing,olah2017feature}. Without regularization, optimizers produce unnatural inputs that excite neurons strongly; evolutionary algorithms produce such ``fooling'' images readily \citep{nguyen2015fooled}. We restrict the search to a principal-component space of real digits so that every candidate is digit-like. \citet{nguyen2016multifaceted} showed that neurons can have several facets by clustering their top-activating images and visualizing each cluster; our probe instead finds facets as separate optima and tests their separation directly.
+
+\textbf{Superposition and its critics.} Toy models show superposition under sparsity \citep{elhage2022toy}; dictionary learning extracts monosemantic features from polysemantic neurons \citep{bricken2023monosemanticity}. \citet{cammarata2026clean} argues that most apparent polysemanticity is ``recursive generalization'', one job growing related offshoots, and reports that squeezing a vision layer makes neurons coarser rather than superposed. We test these claims with a measure that does not depend on labels.
+
+\textbf{Multimodal evolutionary optimization.} Niching methods locate several optima at once. The hill-valley test decides whether two solutions lie in the same basin by checking for a dip on the segment between them \citep{maree2018hillvalley}. ReLU networks are piecewise linear \citep{hanin2019complexity}, which shapes their landscapes, as Section~\ref{sec:prop} shows.
+
+\section{Method}
+\subsection{ES(1+1) with the 1/5 success rule}
+We use the windowed form taught in our course (Algorithm~\ref{alg:es}). The step size is a fraction of each variable's range, offspring are clipped to the bounds, and an offspring replaces its parent only if it is strictly better. Every $W$ generations the step size is multiplied by $c_\uparrow$ if more than a fifth of the window's offspring succeeded, by $c_\downarrow$ if fewer, and kept at exactly one fifth. We use $W=20$, $\sigma_0=0.2$, $c_\uparrow=1.5$, $c_\downarrow=0.85$; Schwefel's $c_\downarrow=0.82$, $c_\uparrow=1/0.82$ is the alternative. A batched implementation runs $R$ independent chains with identical semantics (verified to reproduce sequential runs exactly).
+
+\begin{algorithm}[t]
+\caption{ES(1+1) with the windowed 1/5 rule (minimizes $f$)}\label{alg:es}
+\begin{algorithmic}[1]
+\State $x_p \gets$ start in $[\ell, u]$; $v_p \gets f(x_p)$; $\sigma \gets \sigma_0$; $s \gets 0$
+\For{$g = 1, \dots, G$}
+  \If{$g \bmod W = 0$}
+     \State \textbf{if} $s > W/5$ \textbf{then} $\sigma \gets c_\uparrow \sigma$ \textbf{else if} $s < W/5$ \textbf{then} $\sigma \gets c_\downarrow \sigma$; \quad $s \gets 0$
+  \EndIf
+  \State $x_o \gets \mathrm{clip}(x_p + \mathcal{N}(0, \mathrm{diag}(\sigma (u-\ell))^2), \ell, u)$
+  \State \textbf{if} $f(x_o) < v_p$ \textbf{then} $x_p \gets x_o$; $v_p \gets f(x_o)$; $s \gets s+1$
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Search space}
+Raw pixels invite unnatural optima. We search instead over $z \in \mathbb{R}^{40}$, the coefficients of the first 40 principal components of the MNIST training images, with $x(z) = \mathrm{clip}(\mu + Uz, 0, 1)$ and $z_i \in [-3s_i, 3s_i]$ for component standard deviations $s_i$. Box corners lie far outside the data in 40 dimensions, so we also project $z$ onto the ellipsoid $\lVert z/s \rVert \le r$ that holds 95\% of real digits. On a reference network both spaces gave nearly identical job counts; we report the ellipsoid.
+
+\subsection{Counting jobs}
+For a neuron with pre-activation $a(x)$ we maximize $f(z) = a(x(z))$ with $R=64$ chains for 800 generations. We visit the resulting peaks from highest to lowest. A peak joins an existing job if the straight path to one of that job's three best members has no valley deeper than $\tau$ relative to the lower peak:
+\[ \frac{\min(f(z_a), f(z_b)) - \min_{t \in (0,1)} f(z_a + t(z_b - z_a))}{\min(f(z_a), f(z_b))} < \tau, \]
+and otherwise starts a new job. A job is \emph{major} if its peak reaches at least $\rho$ times the best peak; we report major jobs with $\tau = 0.10$, $\rho = 0.5$ and give the sensitivity to both. The \emph{bent-path} variant retries a failed comparison along a two-segment path $z_a \to w \to z_b$, with the waypoint $w$ chosen by a short ES(1+1) run that maximizes the lowest activation along the path.
+
+\subsection{First-layer neurons have one job}\label{sec:prop}
+\begin{proposition}
+Let $a(x) = w^\top x + b$ be a first-layer pre-activation and $C$ a convex input region. Then every local maximum of $a$ over $C$ is a global maximum, and the set of maximizers is convex. The probe therefore counts exactly one job.
+\end{proposition}
+\begin{proof}
+$a$ is linear, hence concave, and the maximizers of a concave function over a convex set form a convex set on which every local maximum is global. Any two maximizers are joined by a segment of maximizers, so the hill-valley test never separates them.
+\end{proof}
+Our search space is the image of a convex set under an affine map followed by clipping, so the argument applies up to clipping, and in every run we observed exactly one major job for first-layer neurons. A first-layer neuron that fires for several digit classes is therefore one template overlapping several digits. Separate jobs need depth, so we study second-layer neurons.
+
+\section{Validation with planted neurons}
+\textbf{Setup.} We train Keras 784--64--64--10 ReLU networks (5 seeds, 6 epochs, test accuracy 97.0--97.3\%) with an auxiliary binary cross-entropy loss forcing designated second-layer neurons to fire exactly when the digit is in a set $S$: four neurons each with $|S|=1$, with two unalike digits, and with three unalike digits (pairs and triples chosen to minimize the similarity of their mean images), plus two look-alike pairs. The planted neurons fire correctly on 97.5--97.8\% of test digits. Baselines get the same number of evaluations: multi-start gradient ascent in the same space with the same merging, the label count (classes with mean activation at least half the maximum), and $k$-means on the 100 top-activating test images with $k$ chosen by silhouette.
+
+\begin{table}[t]
+\centering
+\caption{Exact-count accuracy on planted neurons (20 per kind; $\tau=0.10$, $\rho=0.5$).}\label{tab:validation}
+\begin{tabular}{lcccc}
+\toprule
+Method & 1 job & 2 jobs & 3 jobs & Overall \\
+\midrule
+\input{figures/tab_validation.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Results.} Table~\ref{tab:validation} gives exact-count accuracy. The label count scores best, but this comparison favors it by construction, since the jobs were planted in label space. The probe's main failure modes are splitting one digit into two peaks (23\% of neurons) and missing thin digits such as 1 and 7. Even so, 88\% of planted digits appear among a neuron's major jobs, as judged by an independent classifier applied to the peak images. ES and gradient ascent are close; ES is steadier across thresholds (Table~\ref{tab:threshold}).
+
+\begin{table}[t]
+\centering
+\caption{Sensitivity of the ES probe's accuracy to the valley threshold $\tau$ and major-job ratio $\rho$.}\label{tab:threshold}
+\begin{tabular}{cccc}
+\toprule
+$\tau$ & $\rho=0.3$ & $\rho=0.5$ & $\rho=0.7$ \\
+\midrule
+\input{figures/tab_threshold.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Look-alike pairs are one job.} Every planted look-alike pair (\{4,9\}, \{7,9\}, ten neurons) was counted as one job, while the label count reported two for all of them. The network implemented ``4 or 9'' as one shared shape: by its own landscape, the neuron has one job that our labels split in two.
+
+\textbf{Distinct digits are often connected.} With bent paths, accuracy on single-job neurons rises from 85\% to 95\%, so many straight-line splits were false. But accuracy on three-job neurons falls from 40\% to 25\%: for many neurons trained to fire for three unalike digits, a high-activation pass connects the peaks. What looks like several jobs in label space is often one connected region in input space, which is closer to the ``recursive generalization'' picture than to independent packed features. Whether such a neuron has one job or three depends on the definition, so we report both.
+
+\section{Compact networks by hyperparameter optimization}
+We search the widths of a two-hidden-layer MLP (4--128 each), the learning rate ($10^{-4}$--$10^{-2}$) and the batch size (32--256), minimizing validation error $+\,0.02 \times$ parameters$/$max parameters. Each method trains 40 models of at most 5 epochs (early stopping) on 20{,}000 training digits, over 3 seeds. ES uses Algorithm~\ref{alg:es} with $W=10$ and integer rounding; the GA is a binary GA with per-variable bit lengths, tournament selection, single-point crossover and bit-flip mutation (population 8, 5 generations). Hyperband completed 20 trials within its epoch budget.
+
+\begin{table}[t]
+\centering
+\caption{HPO comparison (mean over 3 seeds). Inference time is per test image; evaluations are trained models.}\label{tab:hpo}
+\begin{tabular}{lcccccc}
+\toprule
+Method & Test acc. (\%) & Params & Fitness & Inference ($\mu$s) & Evals & Wall (min) \\
+\midrule
+\input{figures/tab_hpo.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:hpo} shows that all search methods improve on the hand-chosen baseline. The GA reaches the best accuracy and fitness, and ES(1+1) 1/5 finds the smallest networks in the least wall time. The differences between search methods are about one percentage point with three seeds, so we do not rank them strongly.
+
+\IfFileExists{figures/tab_hpo_probe.tex}{
+\begin{table}[t]
+\centering
+\caption{The probe applied to the networks each HPO method selected (second-layer neurons, 3 networks per method).}\label{tab:hpoprobe}
+\begin{tabular}{lccccc}
+\toprule
+Method & Neurons & Multi-job & Mean jobs & Mean jobs (bent) & Mean label count \\
+\midrule
+\input{figures/tab_hpo_probe.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+}{}
+
+Probing the selected networks (Table~\ref{tab:hpoprobe}) gives 8--28\% multi-job second-layer neurons, and the label count exceeds the probe count for 81\% of their neurons. The differences between methods mostly reflect the different widths and learning rates each method chose, not the search method itself, so we read this table as a description of the selected networks rather than a property of the optimizers.
+
+\section{Does squeezing a network create multi-job neurons?}
+Superposition predicts that shrinking a layer forces unrelated features to share neurons. We train 784--$w$--$w$--10 networks for $w \in \{128, 64, 32, 16, 8\}$ (3 seeds, full training set) and probe every live second-layer neuron (Table~\ref{tab:width}). As $w$ falls, neurons respond to more digits (label count 3.7 to 5.3) while the share of multi-job neurons falls from 33\% to 5\%.
+
+\begin{table}[t]
+\centering
+\caption{Width sweep. Multi-job means two or more major jobs (straight-line definition).}\label{tab:width}
+\begin{tabular}{lccccccc}
+\toprule
+Widths & Neurons & 1 job & Multi-job & Mean jobs & Mean (bent) & Label count & Test acc. (\%) \\
+\midrule
+\input{figures/tab_width.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Control.} A second-layer neuron's landscape has more ReLU kinks when the first layer is wider, which could create peaks by itself. We therefore vary each layer's width while holding the other fixed (Table~\ref{tab:control}). Shrinking the \emph{first} layer accounts for most of the drop in multi-job neurons (17\% to 3\%). Shrinking the neuron's \emph{own} layer from 128 to 8 raises its label count from 3.5 to 5.1 while the multi-job share stays level or falls slightly (19\% to 13\%). Squeezing a layer thus yields coarser single detectors rather than bundles of unrelated jobs, in line with the coarsening reported by \citet{cammarata2026clean} and contrary to a simple superposition prediction. The effect on job counts is modest and the smallest layers contribute few neurons, so this conclusion is tentative.
+
+\begin{table}[t]
+\centering
+\caption{Control: vary one layer's width while holding the other fixed.}\label{tab:control}
+\begin{tabular}{lccccccc}
+\toprule
+Widths & Neurons & 1 job & Multi-job & Mean jobs & Mean (bent) & Label count & Test acc. (\%) \\
+\midrule
+\multicolumn{8}{l}{\emph{First layer varies, second layer fixed at 32}} \\
+\input{figures/tab_control_w0.tex}
+\midrule
+\multicolumn{8}{l}{\emph{First layer fixed at 64, second layer varies}} \\
+\input{figures/tab_control_w1.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion and limitations}
+Across unplanted networks, label counts overstate the number of jobs for most neurons, and the overstatement grows as layers shrink. This supports the view that many apparently polysemantic neurons have one job seen through the wrong lens. It does not show that superposition is absent: about one in five second-layer neurons in wide networks has several separated peaks, and the probe misses some planted jobs.
+
+The limitations are substantial. The networks are small MLPs on MNIST. The PCA search space keeps candidates digit-like but also limits which jobs can be found. The count depends on two thresholds and on whether bent paths are allowed; we report this sensitivity rather than hide it. Planted neurons are trained to a label-defined target, which is not the same as a mechanistically separate job. Finally, the HPO comparison uses small budgets and few seeds.
+
+Natural next steps are convolutional networks, larger search spaces, a comparison against sparse-autoencoder features, and probing networks trained by evolution rather than gradient descent, to ask whether the cleanliness of neurons comes from the task or from the optimizer.
+
+\section{Conclusion}
+Counting the peaks of a neuron's response with many ES(1+1) climbers gives a label-free measure of polysemanticity. It shows that first-layer neurons always have one job, that look-alike planted digits form one job, that distinct jobs are often connected, and that squeezing a network makes neurons coarser rather than more polysemantic.
+
+\paragraph{Reproducibility.} Code, run logs and the scripts that generate every table are in the accompanying repository (\texttt{research/}). Validation, HPO and width-sweep runs take minutes on a laptop CPU.
+
+% TODO(author): the course requires a GenAI-assistance disclosure; add it here before submission.
+\paragraph{Acknowledgments.} [To be completed by the author.]
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

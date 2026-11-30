@@ -1,0 +1,132 @@
+{
+ "seed": 1,
+ "test_acc": 0.9709,
+ "sets": [
+  {
+   "kind": "single",
+   "digits": [
+    6
+   ],
+   "neuron": 0,
+   "fires_correctly": 0.9919
+  },
+  {
+   "kind": "single",
+   "digits": [
+    4
+   ],
+   "neuron": 1,
+   "fires_correctly": 0.99
+  },
+  {
+   "kind": "single",
+   "digits": [
+    9
+   ],
+   "neuron": 2,
+   "fires_correctly": 0.9871
+  },
+  {
+   "kind": "single",
+   "digits": [
+    3
+   ],
+   "neuron": 3,
+   "fires_correctly": 0.9879
+  },
+  {
+   "kind": "pair",
+   "digits": [
+    2,
+    5
+   ],
+   "neuron": 4,
+   "fires_correctly": 0.9738
+  },
+  {
+   "kind": "pair",
+   "digits": [
+    7,
+    8
+   ],
+   "neuron": 5,
+   "fires_correctly": 0.9768
+  },
+  {
+   "kind": "pair",
+   "digits": [
+    2,
+    7
+   ],
+   "neuron": 6,
+   "fires_correctly": 0.9831
+  },
+  {
+   "kind": "pair",
+   "digits": [
+    3,
+    7
+   ],
+   "neuron": 7,
+   "fires_correctly": 0.9754
+  },
+  {
+   "kind": "triple",
+   "digits": [
+    2,
+    5,
+    9
+   ],
+   "neuron": 8,
+   "fires_correctly": 0.9498
+  },
+  {
+   "kind": "triple",
+   "digits": [
+    0,
+    3,
+    9
+   ],
+   "neuron": 9,
+   "fires_correctly": 0.9622
+  },
+  {
+   "kind": "triple",
+   "digits": [
+    6,
+    7,
+    8
+   ],
+   "neuron": 10,
+   "fires_correctly": 0.9665
+  },
+  {
+   "kind": "triple",
+   "digits": [
+    0,
+    1,
+    8
+   ],
+   "neuron": 11,
+   "fires_correctly": 0.9751
+  },
+  {
+   "kind": "related",
+   "digits": [
+    7,
+    9
+   ],
+   "neuron": 12,
+   "fires_correctly": 0.9782
+  },
+  {
+   "kind": "related",
+   "digits": [
+    4,
+    9
+   ],
+   "neuron": 13,
+   "fires_correctly": 0.9854
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.DS_Store
+data/
+research/runs/hpo/kt/
+research/runs/mf_err.txt
+.ipynb_checkpoints/
+# course material and personal documents are not published
+projects26Fv2.pdf
+proposal/

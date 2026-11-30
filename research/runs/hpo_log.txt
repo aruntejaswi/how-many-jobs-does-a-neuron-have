@@ -1,0 +1,2132 @@
+{"method": "Baseline 64-64", "seed": 0, "units1": 64, "units2": 64, "lr": 0.001, "batch": 128, "val_acc": 0.9427000284194946, "params": 55050, "fitness": 0.06660823488345932, "train_s": 0.909311056137085, "test_acc": 0.944100022315979, "infer_us": 2.3516178131103516, "evals": 1, "wall_s": 0.0}
+
+
+-3.1908           |-3.1908           |loglr
+
+[2K[2KTrial 1 Complete [00h 00m 02s]
+score: 0.0687996723231375
+
+
+
+-2.0968           |-3.1908           |loglr
+
+[2K[2KTrial 2 Complete [00h 00m 01s]
+score: 0.08083107308740274
+
+
+
+-3.1941           |-3.1908           |loglr
+
+[2K[2KTrial 3 Complete [00h 00m 02s]
+score: 0.061147330412993126
+
+
+
+-3.0765           |-3.1941           |loglr
+
+[2K[2KTrial 4 Complete [00h 00m 01s]
+score: 0.07301977477553642
+
+
+
+-3.9768           |-3.1941           |loglr
+
+[2K[2KTrial 5 Complete [00h 00m 02s]
+score: 0.08591330780944835
+
+
+
+-3.4903           |-3.1941           |loglr
+
+[2K[2KTrial 6 Complete [00h 00m 01s]
+score: 0.0809331011238807
+
+
+
+-3.0998           |-3.1941           |loglr
+
+[2K[2KTrial 7 Complete [00h 00m 01s]
+score: 0.07088768235126283
+
+
+
+-3.0635           |-3.1941           |loglr
+
+[2K[2KTrial 8 Complete [00h 00m 01s]
+score: 0.07413208666592935
+
+
+
+-3.6221           |-3.1941           |loglr
+
+[2K[2KTrial 9 Complete [00h 00m 01s]
+score: 0.08779270447215021
+
+
+
+-3.1294           |-3.1941           |loglr
+
+[2K[2KTrial 10 Complete [00h 00m 01s]
+score: 0.10040726276699477
+
+
+
+-2.4322           |-3.1941           |loglr
+
+[2K[2KTrial 11 Complete [00h 00m 01s]
+score: 0.0570982375261626
+
+
+
+-2.0309           |-2.4322           |loglr
+
+[2K[2KTrial 12 Complete [00h 00m 01s]
+score: 0.061688059741612476
+
+
+
+-2.0952           |-2.4322           |loglr
+
+[2K[2KTrial 13 Complete [00h 00m 01s]
+score: 0.05585010706923852
+
+
+
+-2.5177           |-2.0952           |loglr
+
+[2K[2KTrial 14 Complete [00h 00m 01s]
+score: 0.06339773122512182
+
+
+
+-3.5337           |-2.0952           |loglr
+
+[2K[2KTrial 15 Complete [00h 00m 01s]
+score: 0.08988369654561784
+
+
+
+-2.946            |-2.0952           |loglr
+
+[2K[2KTrial 16 Complete [00h 00m 01s]
+score: 0.06697915669186263
+
+
+
+-3.1561           |-2.0952           |loglr
+
+[2K[2KTrial 17 Complete [00h 00m 02s]
+score: 0.05506642944563919
+
+
+
+-2.6194           |-3.1561           |loglr
+
+[2K[2KTrial 18 Complete [00h 00m 01s]
+score: 0.06625697747022818
+
+
+
+-3.5553           |-3.1561           |loglr
+
+[2K[2KTrial 19 Complete [00h 00m 02s]
+score: 0.07243589761358318
+
+
+
+-3.9511           |-3.1561           |loglr
+
+[2K[2KTrial 20 Complete [00h 00m 01s]
+score: 0.10487270916389727
+
+
+
+-3.8744           |-3.1561           |loglr
+
+[2K[2KTrial 21 Complete [00h 00m 01s]
+score: 0.13301126529526996
+
+
+
+-2.653            |-3.1561           |loglr
+
+[2K[2KTrial 22 Complete [00h 00m 01s]
+score: 0.0773148478841405
+
+
+
+-3.1664           |-3.1561           |loglr
+
+[2K[2KTrial 23 Complete [00h 00m 01s]
+score: 0.09112236406581366
+
+
+
+-2.6134           |-3.1561           |loglr
+
+[2K[2KTrial 24 Complete [00h 00m 01s]
+score: 0.05558994789586013
+
+
+
+-2.754            |-3.1561           |loglr
+
+[2K[2KTrial 25 Complete [00h 00m 02s]
+score: 0.05372777376024799
+
+
+
+-3.2121           |-2.754            |loglr
+
+[2K[2KTrial 26 Complete [00h 00m 02s]
+score: 0.06173171272530356
+
+
+
+-2.028            |-2.754            |loglr
+
+[2K[2KTrial 27 Complete [00h 00m 01s]
+score: 0.06671630614744098
+
+
+
+-3.0193           |-2.754            |loglr
+
+[2K[2KTrial 28 Complete [00h 00m 02s]
+score: 0.05927311585778784
+
+
+
+-2.42             |-2.754            |loglr
+
+[2K[2KTrial 29 Complete [00h 00m 02s]
+score: 0.05986701584904814
+
+
+
+-3.3377           |-2.754            |loglr
+
+[2K[2KTrial 30 Complete [00h 00m 01s]
+score: 0.08971219924826554
+
+
+
+-3.1809           |-2.754            |loglr
+
+[2K[2KTrial 31 Complete [00h 00m 01s]
+score: 0.07761690635635679
+
+
+
+-2.5828           |-2.754            |loglr
+
+[2K[2KTrial 32 Complete [00h 00m 01s]
+score: 0.054750278581779326
+
+
+
+-2.4338           |-2.754            |loglr
+
+[2K[2KTrial 33 Complete [00h 00m 01s]
+score: 0.08289606155104863
+
+
+
+-3.2554           |-2.754            |loglr
+
+[2K[2KTrial 34 Complete [00h 00m 01s]
+score: 0.0690417940679779
+
+
+
+-3.9238           |-2.754            |loglr
+
+[2K[2KTrial 35 Complete [00h 00m 01s]
+score: 0.12406048061374365
+
+
+
+-2.5667           |-2.754            |loglr
+
+[2K[2KTrial 36 Complete [00h 00m 02s]
+score: 0.06692130907373517
+
+
+
+-3.0181           |-2.754            |loglr
+
+[2K[2KTrial 37 Complete [00h 00m 01s]
+score: 0.09022964732921598
+
+
+
+-3.9403           |-2.754            |loglr
+
+[2K[2KTrial 38 Complete [00h 00m 01s]
+score: 0.09781685619177191
+
+
+
+-2.7626           |-2.754            |loglr
+
+[2K[2KTrial 39 Complete [00h 00m 01s]
+score: 0.06072755930068614
+
+
+
+-2.5761           |-2.754            |loglr
+
+[2K[2KTrial 40 Complete [00h 00m 01s]
+score: 0.057310799320788114
+
+{"method": "KT Random", "seed": 0, "units1": 65, "units2": 31, "lr": 0.0017619760464116293, "batch": 64, "val_acc": 0.9549999833106995, "params": 53391, "fitness": 0.05402776393740253, "train_s": 1.3371107578277588, "test_acc": 0.9557999968528748, "infer_us": 2.5136947631835938, "evals": 40, "wall_s": 52.97658324241638}
+
+
+-3.1908           |-3.1908           |loglr
+
+[2K[2KTrial 1 Complete [00h 00m 01s]
+score: 0.08799963970747587
+
+
+
+-2.0968           |-3.1908           |loglr
+
+[2K[2KTrial 2 Complete [00h 00m 01s]
+score: 0.08833106593484537
+
+
+
+-3.1941           |-3.1908           |loglr
+
+[2K[2KTrial 3 Complete [00h 00m 01s]
+score: 0.07904732049478023
+
+
+
+-3.0765           |-3.1941           |loglr
+
+[2K[2KTrial 4 Complete [00h 00m 01s]
+score: 0.09581980309966362
+
+
+
+-3.9768           |-3.1941           |loglr
+
+[2K<project>/.venv/lib/python3.12/site-packages/keras/src/saving/saving_lib.py:869: UserWarning: Skipping variable loading for optimizer 'adam', because it has 2 variables whereas the saved optimizer has 14 variables. 
+  saveable.load_own_variables(store)
+[2KTrial 5 Complete [00h 00m 01s]
+score: 0.11011327042541515
+
+
+
+-3.1941           |-3.1941           |loglr
+
+[2K[2KTrial 6 Complete [00h 00m 01s]
+score: 0.06004732669366329
+
+
+
+-3.1908           |-3.1941           |loglr
+
+[2K[2KTrial 7 Complete [00h 00m 01s]
+score: 0.06919967909422514
+
+
+
+-3.4903           |-3.1941           |loglr
+
+[2K[2KTrial 8 Complete [00h 00m 02s]
+score: 0.07803309673697885
+
+
+
+-3.0998           |-3.1941           |loglr
+
+[2K[2KTrial 9 Complete [00h 00m 01s]
+score: 0.07418769350925233
+
+
+
+-3.0635           |-3.1941           |loglr
+
+[2K[2KTrial 10 Complete [00h 00m 01s]
+score: 0.07363212290555338
+
+
+
+-3.6221           |-3.1941           |loglr
+
+[2K[2KTrial 11 Complete [00h 00m 01s]
+score: 0.12679267919978082
+
+
+
+-3.1294           |-3.1941           |loglr
+
+[2K[2KTrial 12 Complete [00h 00m 01s]
+score: 0.16050728174511367
+
+
+
+-2.4322           |-3.1941           |loglr
+
+[2K[2KTrial 13 Complete [00h 00m 01s]
+score: 0.05589821721289966
+
+
+
+-2.0309           |-2.4322           |loglr
+
+[2K[2KTrial 14 Complete [00h 00m 01s]
+score: 0.07188808339273552
+
+
+
+-2.0952           |-2.4322           |loglr
+
+[2K[2KTrial 15 Complete [00h 00m 01s]
+score: 0.0784501022054995
+
+
+
+-2.4322           |-2.4322           |loglr
+
+[2K[2KTrial 16 Complete [00h 00m 01s]
+score: 0.053598252784951665
+
+
+
+-2.0309           |-2.4322           |loglr
+
+[2K[2KTrial 17 Complete [00h 00m 01s]
+score: 0.06708806174432853
+
+
+
+-2.5177           |-2.4322           |loglr
+
+[2K[2KTrial 18 Complete [00h 00m 02s]
+score: 0.05629768554412207
+
+
+
+-3.5337           |-2.4322           |loglr
+
+[2K[2KTrial 19 Complete [00h 00m 01s]
+score: 0.08898366640950944
+
+
+
+-2.946            |-2.4322           |loglr
+
+[2K[2KTrial 20 Complete [00h 00m 02s]
+score: 0.057779120166136316
+
+{"method": "KT Hyperband", "seed": 0, "units1": 59, "units2": 90, "lr": 0.003698281797802663, "batch": 64, "val_acc": 0.9455000162124634, "params": 52625, "fitness": 0.06339821006034228, "train_s": 1.051866054534912, "test_acc": 0.9491000175476074, "infer_us": 2.8677940368652344, "evals": 20, "wall_s": 23.076728105545044}
+
+
+-3.1908           |-3.1908           |loglr
+
+[2K[2KTrial 1 Complete [00h 00m 02s]
+score: 0.0687996723231375
+
+
+
+-2.0968           |-3.1908           |loglr
+
+[2K[2KTrial 2 Complete [00h 00m 01s]
+score: 0.08083107308740274
+
+
+
+-3.1941           |-3.1908           |loglr
+
+[2K[2KTrial 3 Complete [00h 00m 02s]
+score: 0.061147330412993126
+
+
+
+-3.0765           |-3.1941           |loglr
+
+[2K[2KTrial 4 Complete [00h 00m 01s]
+score: 0.07301977477553642
+
+
+
+-3.9768           |-3.1941           |loglr
+
+[2K[2KTrial 5 Complete [00h 00m 03s]
+score: 0.08591330780944835
+
+
+
+-3.4903           |-3.1941           |loglr
+
+[2K[2KTrial 6 Complete [00h 00m 02s]
+score: 0.0809331011238807
+
+
+
+-3.0998           |-3.1941           |loglr
+
+[2K[2KTrial 7 Complete [00h 00m 01s]
+score: 0.07088768235126283
+
+
+
+-3.0635           |-3.1941           |loglr
+
+[2K[2KTrial 8 Complete [00h 00m 01s]
+score: 0.07413208666592935
+
+
+
+-3.6221           |-3.1941           |loglr
+
+[2K[2KTrial 9 Complete [00h 00m 01s]
+score: 0.08779270447215021
+
+
+
+-3.1294           |-3.1941           |loglr
+
+[2K[2KTrial 10 Complete [00h 00m 01s]
+score: 0.10040726276699477
+
+
+
+-2.4322           |-3.1941           |loglr
+
+[2K[2KTrial 11 Complete [00h 00m 02s]
+score: 0.0570982375261626
+
+
+
+-2.0309           |-2.4322           |loglr
+
+[2K[2KTrial 12 Complete [00h 00m 01s]
+score: 0.061688059741612476
+
+
+
+-2.4607           |-2.4322           |loglr
+
+[2K[2KTrial 13 Complete [00h 00m 02s]
+score: 0.05426092065587433
+
+
+
+-2.0647           |-2.4607           |loglr
+
+[2K[2KTrial 14 Complete [00h 00m 02s]
+score: 0.0607740685239179
+
+
+
+-2.2558           |-2.4607           |loglr
+
+[2K[2KTrial 15 Complete [00h 00m 03s]
+score: 0.060359970643199014
+
+
+
+-2                |-2.4607           |loglr
+
+[2K[2KTrial 16 Complete [00h 00m 02s]
+score: 0.07205193993611524
+
+
+
+-2.4521           |-2.4607           |loglr
+
+[2K[2KTrial 17 Complete [00h 00m 02s]
+score: 0.06092391776880545
+
+
+
+-2.8447           |-2.4607           |loglr
+
+[2K[2KTrial 18 Complete [00h 00m 01s]
+score: 0.06559999704360962
+
+
+
+-3.0335           |-2.4607           |loglr
+
+[2K[2KTrial 19 Complete [00h 00m 03s]
+score: 0.05776167105891486
+
+
+
+-4                |-2.4607           |loglr
+
+[2K[2KTrial 20 Complete [00h 00m 03s]
+score: 0.17758559895481724
+
+
+
+-2.2265           |-2.4607           |loglr
+
+[2K[2KTrial 21 Complete [00h 00m 02s]
+score: 0.06533817734680993
+
+
+
+-2                |-2.4607           |loglr
+
+[2K[2KTrial 22 Complete [00h 00m 01s]
+score: 0.07420924802903736
+
+
+
+-2.8182           |-2.4607           |loglr
+
+[2K[2KTrial 23 Complete [00h 00m 02s]
+score: 0.05862528375768901
+
+
+
+-4                |-2.4607           |loglr
+
+[2K[2KTrial 24 Complete [00h 00m 01s]
+score: 0.11850001335144043
+
+
+
+-2.4942           |-2.4607           |loglr
+
+[2K[2KTrial 25 Complete [00h 00m 02s]
+score: 0.06650002717971802
+
+
+
+-2.4101           |-2.4607           |loglr
+
+[2K[2KTrial 26 Complete [00h 00m 01s]
+score: 0.05850776799028569
+
+
+
+-2                |-2.4607           |loglr
+
+[2K[2KTrial 27 Complete [00h 00m 02s]
+score: 0.24374277476751133
+
+
+
+-2.9177           |-2.4607           |loglr
+
+[2K[2KTrial 28 Complete [00h 00m 02s]
+score: 0.05605670220584901
+
+
+
+-2                |-2.4607           |loglr
+
+[2K[2KTrial 29 Complete [00h 00m 02s]
+score: 0.08048488829722497
+
+
+
+-2                |-2.4607           |loglr
+
+[2K[2KTrial 30 Complete [00h 00m 01s]
+score: 0.13865725155224695
+
+
+
+-2                |-2.4607           |loglr
+
+[2K[2KTrial 31 Complete [00h 00m 01s]
+score: 0.07239999294281006
+
+
+
+-2                |-2.4607           |loglr
+
+[2K[2KTrial 32 Complete [00h 00m 01s]
+score: 0.06419789964036336
+
+
+
+-3.4975           |-2.4607           |loglr
+
+[2K[2KTrial 33 Complete [00h 00m 03s]
+score: 0.06259997606277466
+
+
+
+-2.7421           |-2.4607           |loglr
+
+[2K[2KTrial 34 Complete [00h 00m 03s]
+score: 0.054201430945979276
+
+
+
+-4                |-2.7421           |loglr
+
+[2K[2KTrial 35 Complete [00h 00m 01s]
+score: 0.5575572645222177
+
+
+
+-2.9364           |-2.7421           |loglr
+
+[2K[2KTrial 36 Complete [00h 00m 02s]
+score: 0.14335725660672083
+
+
+
+-4                |-2.7421           |loglr
+
+[2K[2KTrial 37 Complete [00h 00m 01s]
+score: 0.615285602340361
+
+
+
+-4                |-2.7421           |loglr
+
+[2K[2KTrial 38 Complete [00h 00m 02s]
+score: 0.5677427757211856
+
+
+
+-4                |-2.7421           |loglr
+
+[2K[2KTrial 39 Complete [00h 00m 03s]
+score: 0.08671799958746966
+
+
+
+-4                |-2.7421           |loglr
+
+[2K[2KTrial 40 Complete [00h 00m 04s]
+score: 0.08502486025504391
+
+{"method": "KT Bayesian", "seed": 0, "units1": 90, "units2": 9, "lr": 0.0018113400926196026, "batch": 32, "val_acc": 0.9513999819755554, "params": 71569, "fitness": 0.060701436668025174, "train_s": 2.034428358078003, "test_acc": 0.9526000022888184, "infer_us": 3.0820131301879883, "evals": 40, "wall_s": 82.90458297729492}
+{"method": "ES(1+1) 1/5", "seed": 0, "units1": 71, "units2": 60, "lr": 0.0028313919957993787, "batch": 256, "val_acc": 0.9550999999046326, "params": 60665, "fitness": 0.05515768934647918, "train_s": 1.091541051864624, "test_acc": 0.954200029373169, "infer_us": 3.5353899002075195, "evals": 40, "wall_s": 47.601771116256714}
+{"method": "GA (binary)", "seed": 0, "units1": 53, "units2": 88, "lr": 0.001309181922999407, "batch": 32, "val_acc": 0.9610000252723694, "params": 47247, "fitness": 0.046988848774400196, "train_s": 2.5214478969573975, "test_acc": 0.9592000246047974, "infer_us": 3.510904312133789, "evals": 40, "wall_s": 77.69772124290466}
+{"method": "Baseline 64-64", "seed": 1, "units1": 64, "units2": 64, "lr": 0.001, "batch": 128, "val_acc": 0.9492999911308289, "params": 55050, "fitness": 0.0600082721721251, "train_s": 1.3560051918029785, "test_acc": 0.9477999806404114, "infer_us": 3.419017791748047, "evals": 1, "wall_s": 0.0}
+
+
+-3.5241           |-3.5241           |loglr
+
+[2K[2KTrial 1 Complete [00h 00m 03s]
+score: 0.07630110782398276
+
+
+
+-3.3523           |-3.5241           |loglr
+
+[2K[2KTrial 2 Complete [00h 00m 04s]
+score: 0.057155371472554194
+
+
+
+-3.0952           |-3.3523           |loglr
+
+[2K[2KTrial 3 Complete [00h 00m 03s]
+score: 0.06451148576726452
+
+
+
+-2.0695           |-3.3523           |loglr
+
+[2K[2KTrial 4 Complete [00h 00m 02s]
+score: 0.06811519959953317
+
+
+
+-2.6457           |-3.3523           |loglr
+
+[2K[2KTrial 5 Complete [00h 00m 02s]
+score: 0.06091201947967809
+
+
+
+-2.1503           |-3.3523           |loglr
+
+[2K[2KTrial 6 Complete [00h 00m 02s]
+score: 0.06931522394693634
+
+
+
+-2.703            |-3.3523           |loglr
+
+[2K[2KTrial 7 Complete [00h 00m 03s]
+score: 0.0572879867297639
+
+
+
+-3.9754           |-3.3523           |loglr
+
+[2K[2KTrial 8 Complete [00h 00m 04s]
+score: 0.0837549323735389
+
+
+
+-2.9026           |-3.3523           |loglr
+
+[2K[2KTrial 9 Complete [00h 00m 03s]
+score: 0.05367461263269735
+
+
+
+-3.5803           |-2.9026           |loglr
+
+[2K[2KTrial 10 Complete [00h 00m 03s]
+score: 0.07001841806006447
+
+
+
+-3.9229           |-2.9026           |loglr
+
+[2K[2KTrial 11 Complete [00h 00m 03s]
+score: 0.0938412291357687
+
+
+
+-3.2963           |-2.9026           |loglr
+
+[2K[2KTrial 12 Complete [00h 00m 02s]
+score: 0.07014619873659352
+
+
+
+-3.513            |-2.9026           |loglr
+
+[2K[2KTrial 13 Complete [00h 00m 02s]
+score: 0.12715115941676836
+
+
+
+-3.8193           |-2.9026           |loglr
+
+[2K[2KTrial 14 Complete [00h 00m 02s]
+score: 0.10638873692854194
+
+
+
+-3.5516           |-2.9026           |loglr
+
+[2K[2KTrial 15 Complete [00h 00m 03s]
+score: 0.0961532853332238
+
+
+
+-3.1097           |-2.9026           |loglr
+
+[2K[2KTrial 16 Complete [00h 00m 03s]
+score: 0.05565858446381222
+
+
+
+-3.8504           |-2.9026           |loglr
+
+[2K[2KTrial 17 Complete [00h 00m 02s]
+score: 0.11853597615839565
+
+
+
+-3.3525           |-2.9026           |loglr
+
+[2K[2KTrial 18 Complete [00h 00m 04s]
+score: 0.05619330999887146
+
+
+
+-3.0983           |-2.9026           |loglr
+
+[2K[2KTrial 19 Complete [00h 00m 03s]
+score: 0.06466526070497536
+
+
+
+-3.7093           |-2.9026           |loglr
+
+[2K[2KTrial 20 Complete [00h 00m 03s]
+score: 0.08129721000881049
+
+
+
+-3.0077           |-2.9026           |loglr
+
+[2K[2KTrial 21 Complete [00h 00m 02s]
+score: 0.06268499522489669
+
+
+
+-3.7081           |-2.9026           |loglr
+
+[2K[2KTrial 22 Complete [00h 00m 04s]
+score: 0.08839085393193766
+
+
+
+-3.833            |-2.9026           |loglr
+
+[2K[2KTrial 23 Complete [00h 00m 02s]
+score: 0.12758253053100546
+
+
+
+-2.4797           |-2.9026           |loglr
+
+[2K[2KTrial 24 Complete [00h 00m 02s]
+score: 0.06953472043504391
+
+
+
+-3.192            |-2.9026           |loglr
+
+[2K[2KTrial 25 Complete [00h 00m 03s]
+score: 0.06413478335477807
+
+
+
+-2.0419           |-2.9026           |loglr
+
+[2K[2KTrial 26 Complete [00h 00m 02s]
+score: 0.05181309595813681
+
+
+
+-3.507            |-2.0419           |loglr
+
+[2K[2KTrial 27 Complete [00h 00m 04s]
+score: 0.06142953459006832
+
+
+
+-2.3457           |-2.0419           |loglr
+
+[2K[2KTrial 28 Complete [00h 00m 03s]
+score: 0.053639774476628606
+
+
+
+-2.2082           |-2.0419           |loglr
+
+[2K[2KTrial 29 Complete [00h 00m 02s]
+score: 0.09383432901215419
+
+
+
+-2.1474           |-2.0419           |loglr
+
+[2K[2KTrial 30 Complete [00h 00m 02s]
+score: 0.06591465583130354
+
+
+
+-3.8953           |-2.0419           |loglr
+
+[2K[2KTrial 31 Complete [00h 00m 02s]
+score: 0.19954315710937717
+
+
+
+-3.9108           |-2.0419           |loglr
+
+[2K[2KTrial 32 Complete [00h 00m 02s]
+score: 0.11520937370944762
+
+
+
+-3.3691           |-2.0419           |loglr
+
+[2K[2KTrial 33 Complete [00h 00m 02s]
+score: 0.06543399371183455
+
+
+
+-2.6609           |-2.0419           |loglr
+
+[2K[2KTrial 34 Complete [00h 00m 02s]
+score: 0.05705178982976771
+
+
+
+-3.997            |-2.0419           |loglr
+
+[2K[2KTrial 35 Complete [00h 00m 02s]
+score: 0.29084082963370256
+
+
+
+-2.1873           |-2.0419           |loglr
+
+[2K[2KTrial 36 Complete [00h 00m 02s]
+score: 0.0635427757832234
+
+
+
+-2.7895           |-2.0419           |loglr
+
+[2K[2KTrial 37 Complete [00h 00m 03s]
+score: 0.06118380048060082
+
+
+
+-2.5869           |-2.0419           |loglr
+
+[2K[2KTrial 38 Complete [00h 00m 02s]
+score: 0.07120670898518482
+
+
+
+-2.8382           |-2.0419           |loglr
+
+[2K[2KTrial 39 Complete [00h 00m 03s]
+score: 0.06197320754647253
+
+
+
+-3.211            |-2.0419           |loglr
+
+[2K[2KTrial 40 Complete [00h 00m 03s]
+score: 0.05298982951947506
+
+{"method": "KT Random", "seed": 1, "units1": 76, "units2": 22, "lr": 0.00907820530178186, "batch": 256, "val_acc": 0.9495000243186951, "params": 61584, "fitness": 0.06091305628528525, "train_s": 0.7204680442810059, "test_acc": 0.9472000002861023, "infer_us": 2.3116111755371094, "evals": 40, "wall_s": 104.17311429977417}
+
+
+-3.5241           |-3.5241           |loglr
+
+[2K[2KTrial 1 Complete [00h 00m 02s]
+score: 0.09320111078037314
+
+
+
+-3.3523           |-3.5241           |loglr
+
+[2K[2KTrial 2 Complete [00h 03m 26s]
+score: 0.07375538425179004
+
+
+
+-3.0952           |-3.3523           |loglr
+
+[2K[2KTrial 3 Complete [00h 00m 01s]
+score: 0.08121151514043347
+
+
+
+-2.0695           |-3.3523           |loglr
+
+[2K[2KTrial 4 Complete [00h 00m 01s]
+score: 0.06811519959953317
+
+
+
+-2.6457           |-2.0695           |loglr
+
+[2K<project>/.venv/lib/python3.12/site-packages/keras/src/saving/saving_lib.py:869: UserWarning: Skipping variable loading for optimizer 'adam', because it has 2 variables whereas the saved optimizer has 14 variables. 
+  saveable.load_own_variables(store)
+[2KTrial 5 Complete [00h 00m 02s]
+score: 0.0756120149974088
+
+
+
+-2.0695           |-2.0695           |loglr
+
+[2K[2KTrial 6 Complete [00h 00m 02s]
+score: 0.060815180335311976
+
+
+
+-3.3523           |-2.0695           |loglr
+
+[2K[2KTrial 7 Complete [00h 00m 03s]
+score: 0.05625540094109057
+
+
+
+-2.1503           |-3.3523           |loglr
+
+[2K[2KTrial 8 Complete [00h 00m 02s]
+score: 0.07441523577249787
+
+
+
+-2.703            |-3.3523           |loglr
+
+[2K[2KTrial 9 Complete [00h 00m 03s]
+score: 0.052587981675290024
+
+
+
+-3.9754           |-2.703            |loglr
+
+[2K[2KTrial 10 Complete [00h 00m 04s]
+score: 0.08985493132449715
+
+
+
+-2.9026           |-2.703            |loglr
+
+[2K[2KTrial 11 Complete [00h 00m 02s]
+score: 0.07337460338205648
+
+
+
+-3.5803           |-2.703            |loglr
+
+[2K[2KTrial 12 Complete [00h 00m 02s]
+score: 0.09901840232443825
+
+
+
+-3.9229           |-2.703            |loglr
+
+[2K[2KTrial 13 Complete [00h 00m 02s]
+score: 0.12244120662905483
+
+
+
+-3.2963           |-2.703            |loglr
+
+[2K[2KTrial 14 Complete [00h 00m 02s]
+score: 0.09094619320528248
+
+
+
+-3.513            |-2.703            |loglr
+
+[2K[2KTrial 15 Complete [00h 00m 01s]
+score: 0.2345511595121358
+
+
+
+-2.9026           |-2.703            |loglr
+
+[2K[2KTrial 16 Complete [00h 00m 02s]
+score: 0.05697462379068685
+
+
+
+-3.2963           |-2.703            |loglr
+
+[2K[2KTrial 17 Complete [00h 00m 02s]
+score: 0.06774621771471241
+
+
+
+-3.8193           |-2.703            |loglr
+
+[2K[2KTrial 18 Complete [00h 00m 02s]
+score: 0.10758875724180487
+
+
+
+-3.5516           |-2.703            |loglr
+
+[2K[2KTrial 19 Complete [00h 00m 02s]
+score: 0.10445329172284172
+
+
+
+-3.1097           |-2.703            |loglr
+
+[2K[2KTrial 20 Complete [00h 00m 03s]
+score: 0.0580586250903381
+
+{"method": "KT Hyperband", "seed": 1, "units1": 51, "units2": 97, "lr": 0.001981527025805099, "batch": 32, "val_acc": 0.9503999948501587, "params": 46059, "fitness": 0.05738800332369701, "train_s": 2.0218000411987305, "test_acc": 0.9506999850273132, "infer_us": 2.9786109924316406, "evals": 20, "wall_s": 245.03731393814087}
+
+
+-3.5241           |-3.5241           |loglr
+
+[2K[2KTrial 1 Complete [00h 00m 03s]
+score: 0.07630110782398276
+
+
+
+-3.3523           |-3.5241           |loglr
+
+[2K[2KTrial 2 Complete [00h 00m 04s]
+score: 0.057155371472554194
+
+
+
+-3.0952           |-3.3523           |loglr
+
+[2K[2KTrial 3 Complete [00h 00m 50s]
+score: 0.06451148576726452
+
+
+
+-2.0695           |-3.3523           |loglr
+
+[2K[2KTrial 4 Complete [00h 00m 02s]
+score: 0.06811519959953317
+
+
+
+-2.6457           |-3.3523           |loglr
+
+[2K[2KTrial 5 Complete [00h 00m 03s]
+score: 0.06091201947967809
+
+
+
+-2.1503           |-3.3523           |loglr
+
+[2K[2KTrial 6 Complete [00h 00m 02s]
+score: 0.06931522394693634
+
+
+
+-2.703            |-3.3523           |loglr
+
+[2K[2KTrial 7 Complete [00h 00m 03s]
+score: 0.0572879867297639
+
+
+
+-3.9754           |-3.3523           |loglr
+
+[2K[2KTrial 8 Complete [00h 00m 04s]
+score: 0.0837549323735389
+
+
+
+-2.9026           |-3.3523           |loglr
+
+[2K[2KTrial 9 Complete [00h 00m 03s]
+score: 0.05367461263269735
+
+
+
+-3.5803           |-2.9026           |loglr
+
+[2K[2KTrial 10 Complete [00h 00m 03s]
+score: 0.07001841806006447
+
+
+
+-3.9229           |-2.9026           |loglr
+
+[2K[2KTrial 11 Complete [00h 00m 03s]
+score: 0.0938412291357687
+
+
+
+-3.2963           |-2.9026           |loglr
+
+[2K[2KTrial 12 Complete [00h 00m 02s]
+score: 0.07014619873659352
+
+
+
+-2.6199           |-2.9026           |loglr
+
+[2K[2KTrial 13 Complete [00h 00m 03s]
+score: 0.06241549021047859
+
+
+
+-2.4584           |-2.9026           |loglr
+
+[2K[2KTrial 14 Complete [00h 00m 02s]
+score: 0.0565467886580385
+
+
+
+-2.693            |-2.9026           |loglr
+
+[2K[2KTrial 15 Complete [00h 00m 03s]
+score: 0.06024406661663345
+
+
+
+-2.8523           |-2.9026           |loglr
+
+[2K[2KTrial 16 Complete [00h 00m 03s]
+score: 0.05643366641182022
+
+
+
+-2.9552           |-2.9026           |loglr
+
+[2K[2KTrial 17 Complete [00h 00m 02s]
+score: 0.06958845035173676
+
+
+
+-2.2247           |-2.9026           |loglr
+
+[2K[2KTrial 18 Complete [00h 00m 02s]
+score: 0.06375647048181335
+
+
+
+-2.903            |-2.9026           |loglr
+
+[2K[2KTrial 19 Complete [00h 00m 03s]
+score: 0.058635512813281984
+
+
+
+-3.5036           |-2.9026           |loglr
+
+[2K[2KTrial 20 Complete [00h 00m 44s]
+score: 0.06759997129440308
+
+
+
+-2.8536           |-2.9026           |loglr
+
+[2K[2KTrial 21 Complete [00h 00m 03s]
+score: 0.05754639432858438
+
+
+
+-2.065            |-2.9026           |loglr
+
+[2K[2KTrial 22 Complete [00h 00m 02s]
+score: 0.06675567041676451
+
+
+
+-2.9008           |-2.9026           |loglr
+
+[2K[2KTrial 23 Complete [00h 00m 03s]
+score: 0.06036668004021453
+
+
+
+-2.3942           |-2.9026           |loglr
+
+[2K[2KTrial 24 Complete [00h 00m 02s]
+score: 0.05362112690281274
+
+
+
+-2                |-2.3942           |loglr
+
+[2K[2KTrial 25 Complete [00h 00m 02s]
+score: 0.05988960525224824
+
+
+
+-2                |-2.3942           |loglr
+
+[2K[2KTrial 26 Complete [00h 00m 02s]
+score: 0.07530521932488148
+
+
+
+-2.8661           |-2.3942           |loglr
+
+[2K[2KTrial 27 Complete [00h 00m 02s]
+score: 0.05988126990167897
+
+
+
+-2.5893           |-2.3942           |loglr
+
+[2K[2KTrial 28 Complete [00h 00m 02s]
+score: 0.05738356037644296
+
+
+
+-2.5851           |-2.3942           |loglr
+
+[2K[2KTrial 29 Complete [00h 00m 02s]
+score: 0.05412966277411836
+
+
+
+-4                |-2.3942           |loglr
+
+[2K[2KTrial 30 Complete [00h 00m 02s]
+score: 0.40088563872303623
+
+
+
+-2                |-2.3942           |loglr
+
+[2K[2KTrial 31 Complete [00h 00m 04s]
+score: 0.06988560868229526
+
+
+
+-2                |-2.3942           |loglr
+
+[2K[2KTrial 32 Complete [00h 00m 03s]
+score: 0.3120572959934701
+
+
+
+-3.5482           |-2.3942           |loglr
+
+[2K[2KTrial 33 Complete [00h 00m 03s]
+score: 0.48104275350057407
+
+
+
+-4                |-2.3942           |loglr
+
+[2K[2KTrial 34 Complete [00h 00m 02s]
+score: 0.6011572873150338
+
+
+
+-2                |-2.3942           |loglr
+
+[2K[2KTrial 35 Complete [00h 00m 02s]
+score: 0.2159427512117557
+
+
+
+-2                |-2.3942           |loglr
+
+[2K[2KTrial 36 Complete [00h 00m 02s]
+score: 0.07454897650557128
+
+
+
+-2                |-2.3942           |loglr
+
+[2K[2KTrial 37 Complete [00h 00m 35s]
+score: 0.09068102018521254
+
+
+
+-4                |-2.3942           |loglr
+
+[2K[2KTrial 38 Complete [00h 00m 03s]
+score: 0.08754614253053078
+
+
+
+-2                |-2.3942           |loglr
+
+[2K[2KTrial 39 Complete [00h 00m 03s]
+score: 0.08169998645782471
+
+
+
+-2                |-2.3942           |loglr
+
+[2K[2KTrial 40 Complete [00h 00m 02s]
+score: 0.06220002889633179
+
+{"method": "KT Bayesian", "seed": 1, "units1": 71, "units2": 79, "lr": 0.0040364539296760486, "batch": 256, "val_acc": 0.9557999968528748, "params": 62223, "fitness": 0.05472113062214257, "train_s": 0.9939658641815186, "test_acc": 0.953000009059906, "infer_us": 3.35390567779541, "evals": 40, "wall_s": 230.67828822135925}
+{"method": "ES(1+1) 1/5", "seed": 1, "units1": 74, "units2": 41, "lr": 0.002805433637951713, "batch": 32, "val_acc": 0.9585999846458435, "params": 61585, "fitness": 0.051813265045571925, "train_s": 1.9915037155151367, "test_acc": 0.9577999711036682, "infer_us": 2.825808525085449, "evals": 40, "wall_s": 119.06295228004456}
+{"method": "GA (binary)", "seed": 1, "units1": 89, "units2": 37, "lr": 0.001383566378971781, "batch": 32, "val_acc": 0.9617999792098999, "params": 73575, "fitness": 0.05064062882851676, "train_s": 2.48514723777771, "test_acc": 0.9639000296592712, "infer_us": 3.0653953552246094, "evals": 40, "wall_s": 189.82807683944702}
+{"method": "Baseline 64-64", "seed": 2, "units1": 64, "units2": 64, "lr": 0.001, "batch": 128, "val_acc": 0.9478999972343445, "params": 55050, "fitness": 0.061408266068609475, "train_s": 1.076683759689331, "test_acc": 0.9490000009536743, "infer_us": 2.745985984802246, "evals": 1, "wall_s": 0.0}
+
+
+-3.5279           |-3.5279           |loglr
+
+[2K[2KTrial 1 Complete [00h 00m 03s]
+score: 0.08187565684231868
+
+
+
+-3.5466           |-3.5279           |loglr
+
+[2K[2KTrial 2 Complete [00h 00m 03s]
+score: 0.07222137636650652
+
+
+
+-3.0509           |-3.5466           |loglr
+
+[2K[2KTrial 3 Complete [00h 00m 03s]
+score: 0.05532919810607245
+
+
+
+-3.277            |-3.0509           |loglr
+
+[2K[2KTrial 4 Complete [00h 00m 03s]
+score: 0.08114523350770189
+
+
+
+-2.1887           |-3.0509           |loglr
+
+[2K[2KTrial 5 Complete [00h 00m 03s]
+score: 0.08710333499919573
+
+
+
+-2.5753           |-3.0509           |loglr
+
+[2K[2KTrial 6 Complete [00h 00m 03s]
+score: 0.06112420871436331
+
+
+
+-3.7741           |-3.0509           |loglr
+
+[2K[2KTrial 7 Complete [00h 00m 03s]
+score: 0.09102909143876362
+
+
+
+-3.8452           |-3.0509           |loglr
+
+[2K[2KTrial 8 Complete [00h 00m 03s]
+score: 0.265095080504691
+
+
+
+-3.3426           |-3.0509           |loglr
+
+[2K[2KTrial 9 Complete [00h 00m 03s]
+score: 0.07247917317821652
+
+
+
+-3.0828           |-3.0509           |loglr
+
+[2K[2KTrial 10 Complete [00h 00m 03s]
+score: 0.058595416810163795
+
+
+
+-3.1829           |-3.0509           |loglr
+
+[2K[2KTrial 11 Complete [00h 00m 03s]
+score: 0.06814571786367446
+
+
+
+-2.9037           |-3.0509           |loglr
+
+[2K[2KTrial 12 Complete [00h 00m 31s]
+score: 0.057167386859022964
+
+
+
+-2.0433           |-3.0509           |loglr
+
+[2K[2KTrial 13 Complete [00h 00m 03s]
+score: 0.06100479438116596
+
+
+
+-2.0682           |-3.0509           |loglr
+
+[2K[2KTrial 14 Complete [00h 00m 04s]
+score: 0.06479143578344931
+
+
+
+-3.3844           |-3.0509           |loglr
+
+[2K[2KTrial 15 Complete [00h 00m 03s]
+score: 0.07076016263993559
+
+
+
+-3.0477           |-3.0509           |loglr
+
+[2K[2KTrial 16 Complete [00h 00m 04s]
+score: 0.056693908939302554
+
+
+
+-2.5167           |-3.0509           |loglr
+
+[2K[2KTrial 17 Complete [00h 00m 03s]
+score: 0.08764507692858081
+
+
+
+-3.8531           |-3.0509           |loglr
+
+[2K[2KTrial 18 Complete [00h 00m 04s]
+score: 0.08498380914385661
+
+
+
+-3.2589           |-3.0509           |loglr
+
+[2K[2KTrial 19 Complete [00h 00m 03s]
+score: 0.07987283845440528
+
+
+
+-3.457            |-3.0509           |loglr
+
+[2K[2KTrial 20 Complete [00h 00m 03s]
+score: 0.08127024872524209
+
+
+
+-2.5369           |-3.0509           |loglr
+
+[2K[2KTrial 21 Complete [00h 00m 04s]
+score: 0.06569008671848975
+
+
+
+-3.205            |-3.0509           |loglr
+
+[2K[2KTrial 22 Complete [00h 00m 04s]
+score: 0.056160902063846704
+
+
+
+-3.1579           |-3.0509           |loglr
+
+[2K[2KTrial 23 Complete [00h 00m 02s]
+score: 0.09034562773716703
+
+
+
+-3.2588           |-3.0509           |loglr
+
+[2K[2KTrial 24 Complete [00h 00m 04s]
+score: 0.05504789071443392
+
+
+
+-3.7087           |-3.2588           |loglr
+
+[2K[2KTrial 25 Complete [00h 00m 03s]
+score: 0.09881160903312802
+
+
+
+-2.0801           |-3.2588           |loglr
+
+[2K[2KTrial 26 Complete [00h 02m 33s]
+score: 0.05372492494880805
+
+
+
+-3.739            |-2.0801           |loglr
+
+[2K[2KTrial 27 Complete [00h 00m 03s]
+score: 0.08160530217013444
+
+
+
+-3.0375           |-2.0801           |loglr
+
+[2K[2KTrial 28 Complete [00h 00m 05s]
+score: 0.05639983003610882
+
+
+
+-2.3573           |-2.0801           |loglr
+
+[2K[2KTrial 29 Complete [00h 00m 03s]
+score: 0.06358966371083098
+
+
+
+-2.9701           |-2.0801           |loglr
+
+[2K[2KTrial 30 Complete [00h 00m 05s]
+score: 0.0521856611386672
+
+
+
+-2.0784           |-2.9701           |loglr
+
+[2K[2KTrial 31 Complete [00h 00m 02s]
+score: 0.05722674397684825
+
+
+
+-2.1199           |-2.9701           |loglr
+
+[2K[2KTrial 32 Complete [00h 00m 02s]
+score: 0.06518761103787886
+
+
+
+-3.1751           |-2.9701           |loglr
+
+[2K[2KTrial 33 Complete [00h 00m 03s]
+score: 0.061101990589091146
+
+
+
+-2.8486           |-2.9701           |loglr
+
+[2K[2KTrial 34 Complete [00h 00m 04s]
+score: 0.05329991891062785
+
+
+
+-2.4568           |-2.9701           |loglr
+
+[2K[2KTrial 35 Complete [00h 00m 03s]
+score: 0.09794462540605998
+
+
+
+-3.1035           |-2.9701           |loglr
+
+[2K[2KTrial 36 Complete [00h 00m 02s]
+score: 0.06961058320071288
+
+
+
+-3.193            |-2.9701           |loglr
+
+[2K[2KTrial 37 Complete [00h 00m 04s]
+score: 0.06597046550529911
+
+
+
+-2.0447           |-2.9701           |loglr
+
+[2K[2KTrial 38 Complete [00h 00m 02s]
+score: 0.06269153085850425
+
+
+
+-3.0244           |-2.9701           |loglr
+
+[2K[2KTrial 39 Complete [00h 00m 03s]
+score: 0.06806501245069721
+
+
+
+-3.7549           |-2.9701           |loglr
+
+[2K[2KTrial 40 Complete [00h 00m 03s]
+score: 0.09661112275759502
+
+{"method": "KT Random", "seed": 2, "units1": 92, "units2": 119, "lr": 0.001071519305237606, "batch": 32, "val_acc": 0.9585000276565552, "params": 84487, "fitness": 0.05578566247381124, "train_s": 125.29429078102112, "test_acc": 0.9564999938011169, "infer_us": 3.071427345275879, "evals": 40, "wall_s": 302.4294967651367}
+
+
+-3.5279           |-3.5279           |loglr
+
+[2K[2KTrial 1 Complete [00h 00m 02s]
+score: 0.10737565636548152
+
+
+
+-3.5466           |-3.5279           |loglr
+
+[2K[2KTrial 2 Complete [00h 00m 04s]
+score: 0.09442142433632464
+
+
+
+-3.0509           |-3.5466           |loglr
+
+[2K[2KTrial 3 Complete [00h 00m 04s]
+score: 0.07212918446852973
+
+
+
+-3.277            |-3.0509           |loglr
+
+[2K[2KTrial 4 Complete [00h 00m 04s]
+score: 0.1055452293115349
+
+
+
+-2.1887           |-3.0509           |loglr
+
+[2K<project>/.venv/lib/python3.12/site-packages/keras/src/saving/saving_lib.py:869: UserWarning: Skipping variable loading for optimizer 'adam', because it has 2 variables whereas the saved optimizer has 14 variables. 
+  saveable.load_own_variables(store)
+[2KTrial 5 Complete [00h 00m 04s]
+score: 0.08710333499919573
+
+
+
+-3.0509           |-3.0509           |loglr
+
+[2K[2KTrial 6 Complete [00h 00m 05s]
+score: 0.054829234345696476
+
+
+
+-2.1887           |-3.0509           |loglr
+
+[2K[2KTrial 7 Complete [00h 00m 05s]
+score: 0.06510332021724383
+
+
+
+-2.5753           |-3.0509           |loglr
+
+[2K[2KTrial 8 Complete [00h 00m 06s]
+score: 0.05812418773352835
+
+
+
+-3.7741           |-3.0509           |loglr
+
+[2K[2KTrial 9 Complete [00h 00m 05s]
+score: 0.09342907246064472
+
+
+
+-3.8452           |-3.0509           |loglr
+
+[2K[2KTrial 10 Complete [00h 00m 04s]
+score: 0.34589507735756575
+
+
+
+-3.3426           |-3.0509           |loglr
+
+[2K[2KTrial 11 Complete [00h 00m 03s]
+score: 0.09807918929531247
+
+
+
+-3.0828           |-3.0509           |loglr
+
+[2K[2KTrial 12 Complete [00h 00m 03s]
+score: 0.07379543569291526
+
+
+
+-3.1829           |-3.0509           |loglr
+
+[2K[2KTrial 13 Complete [00h 00m 03s]
+score: 0.0936457173868373
+
+
+
+-2.9037           |-3.0509           |loglr
+
+[2K[2KTrial 14 Complete [00h 00m 04s]
+score: 0.06446740612324416
+
+
+
+-2.0433           |-3.0509           |loglr
+
+[2K[2KTrial 15 Complete [00h 00m 03s]
+score: 0.0613047845583205
+
+
+
+-2.0433           |-3.0509           |loglr
+
+[2K[2KTrial 16 Complete [00h 00m 03s]
+score: 0.05610475613882587
+
+
+
+-2.9037           |-3.0509           |loglr
+
+[2K[2KTrial 17 Complete [00h 00m 05s]
+score: 0.05526736959751784
+
+
+
+-2.0682           |-3.0509           |loglr
+
+[2K[2KTrial 18 Complete [00h 00m 05s]
+score: 0.07259141880804648
+
+
+
+-3.3844           |-3.0509           |loglr
+
+[2K[2KTrial 19 Complete [00h 00m 05s]
+score: 0.06536016063721953
+
+
+
+-3.0477           |-3.0509           |loglr
+
+[2K[2KTrial 20 Complete [00h 00m 05s]
+score: 0.05509388185495197
+
+{"method": "KT Hyperband", "seed": 2, "units1": 75, "units2": 60, "lr": 0.0008892011178579481, "batch": 64, "val_acc": 0.9587000012397766, "params": 64045, "fitness": 0.052129203542016056, "train_s": 2.2392451763153076, "test_acc": 0.9570000171661377, "infer_us": 5.183982849121094, "evals": 20, "wall_s": 82.58430194854736}
+
+
+-3.5279           |-3.5279           |loglr
+
+[2K[2KTrial 1 Complete [00h 00m 05s]
+score: 0.08187565684231868
+
+
+
+-3.5466           |-3.5279           |loglr
+
+[2K[2KTrial 2 Complete [00h 00m 05s]
+score: 0.07222137636650652
+
+
+
+-3.0509           |-3.5466           |loglr
+
+[2K[2KTrial 3 Complete [00h 00m 05s]
+score: 0.05532919810607245
+
+
+
+-3.277            |-3.0509           |loglr
+
+[2K[2KTrial 4 Complete [00h 00m 03s]
+score: 0.08114523350770189
+
+
+
+-2.1887           |-3.0509           |loglr
+
+[2K[2KTrial 5 Complete [00h 00m 05s]
+score: 0.08710333499919573
+
+
+
+-2.5753           |-3.0509           |loglr
+
+[2K[2KTrial 6 Complete [00h 00m 05s]
+score: 0.06112420871436331
+
+
+
+-3.7741           |-3.0509           |loglr
+
+[2K[2KTrial 7 Complete [00h 00m 04s]
+score: 0.09102909143876362
+
+
+
+-3.8452           |-3.0509           |loglr
+
+[2K[2KTrial 8 Complete [00h 00m 05s]
+score: 0.265095080504691
+
+
+
+-3.3426           |-3.0509           |loglr
+
+[2K[2KTrial 9 Complete [00h 00m 04s]
+score: 0.07247917317821652
+
+
+
+-3.0828           |-3.0509           |loglr
+
+[2K[2KTrial 10 Complete [00h 00m 05s]
+score: 0.058595416810163795
+
+
+
+-3.1829           |-3.0509           |loglr
+
+[2K[2KTrial 11 Complete [00h 00m 05s]
+score: 0.06814571786367446
+
+
+
+-2.9037           |-3.0509           |loglr
+
+[2K[2KTrial 12 Complete [00h 00m 07s]
+score: 0.057167386859022964
+
+
+
+-2.4817           |-3.0509           |loglr
+
+[2K[2KTrial 13 Complete [00h 00m 05s]
+score: 0.06523207360521277
+
+
+
+-2.3249           |-3.0509           |loglr
+
+[2K[2KTrial 14 Complete [00h 00m 07s]
+score: 0.06588263952970541
+
+
+
+-3.2834           |-3.0509           |loglr
+
+[2K[2KTrial 15 Complete [00h 00m 07s]
+score: 0.055349358756691246
+
+
+
+-2.7596           |-3.0509           |loglr
+
+[2K[2KTrial 16 Complete [00h 00m 06s]
+score: 0.0831856103035416
+
+
+
+-3.0592           |-3.0509           |loglr
+
+[2K[2KTrial 17 Complete [00h 00m 06s]
+score: 0.05935384969784997
+
+
+
+-2.3415           |-3.0509           |loglr
+
+[2K[2KTrial 18 Complete [00h 00m 04s]
+score: 0.06142919302289046
+
+
+
+-3.8747           |-3.0509           |loglr
+
+[2K[2KTrial 19 Complete [00h 00m 07s]
+score: 0.08307183270656701
+
+
+
+-2.0297           |-3.0509           |loglr
+
+[2K[2KTrial 20 Complete [00h 00m 06s]
+score: 0.06874570308040673
+
+
+
+-2                |-3.0509           |loglr
+
+[2K[2KTrial 21 Complete [00h 00m 03s]
+score: 0.06182527153713013
+
+
+
+-2                |-3.0509           |loglr
+
+[2K[2KTrial 22 Complete [00h 00m 03s]
+score: 0.08035187526215312
+
+
+
+-2.8055           |-3.0509           |loglr
+
+[2K[2KTrial 23 Complete [00h 00m 04s]
+score: 0.06439997673034668
+
+
+
+-2                |-3.0509           |loglr
+
+[2K[2KTrial 24 Complete [00h 00m 03s]
+score: 0.06425986413329537
+
+
+
+-3.781            |-3.0509           |loglr
+
+[2K[2KTrial 25 Complete [00h 00m 05s]
+score: 0.07886923282159879
+
+
+
+-2.1591           |-3.0509           |loglr
+
+[2K[2KTrial 26 Complete [00h 00m 04s]
+score: 0.07697754476622741
+
+
+
+-2.7134           |-3.0509           |loglr
+
+[2K[2KTrial 27 Complete [00h 00m 04s]
+score: 0.05215487301276067
+
+
+
+-2                |-2.7134           |loglr
+
+[2K[2KTrial 28 Complete [00h 00m 03s]
+score: 0.05638731417360285
+
+
+
+-2                |-2.7134           |loglr
+
+[2K[2KTrial 29 Complete [00h 00m 03s]
+score: 0.25504553999649826
+
+
+
+-2.2298           |-2.7134           |loglr
+
+[2K[2KTrial 30 Complete [00h 00m 04s]
+score: 0.05708889507743052
+
+
+
+-2                |-2.7134           |loglr
+
+[2K[2KTrial 31 Complete [00h 00m 03s]
+score: 0.06321423018668634
+
+
+
+-2                |-2.7134           |loglr
+
+[2K[2KTrial 32 Complete [00h 00m 04s]
+score: 0.06299544993433938
+
+
+
+-2.5213           |-2.7134           |loglr
+
+[2K[2KTrial 33 Complete [00h 00m 04s]
+score: 0.061870561294783355
+
+
+
+-2                |-2.7134           |loglr
+
+[2K[2KTrial 34 Complete [00h 00m 03s]
+score: 0.06403232782968789
+
+
+
+-2.6132           |-2.7134           |loglr
+
+[2K[2KTrial 35 Complete [00h 00m 05s]
+score: 0.2573427665659122
+
+
+
+-2.8753           |-2.7134           |loglr
+
+[2K[2KTrial 36 Complete [00h 00m 06s]
+score: 0.05147804379525682
+
+
+
+-3.2914           |-2.8753           |loglr
+
+[2K[2KTrial 37 Complete [00h 00m 06s]
+score: 0.08142141692637309
+
+
+
+-2                |-2.8753           |loglr
+
+[2K[2KTrial 38 Complete [00h 00m 05s]
+score: 0.058331844710523245
+
+
+
+-3.6147           |-2.8753           |loglr
+
+[2K[2KTrial 39 Complete [00h 00m 06s]
+score: 0.06786529176274424
+
+
+
+-2.8096           |-2.8753           |loglr
+
+[2K[2KTrial 40 Complete [00h 00m 04s]
+score: 0.06462530875451503
+
+{"method": "KT Bayesian", "seed": 2, "units1": 76, "units2": 74, "lr": 0.001333521432163324, "batch": 32, "val_acc": 0.9575999975204468, "params": 66108, "fitness": 0.05357803463998338, "train_s": 3.6815860271453857, "test_acc": 0.9581999778747559, "infer_us": 3.856205940246582, "evals": 40, "wall_s": 199.5718867778778}
+{"method": "ES(1+1) 1/5", "seed": 2, "units1": 41, "units2": 41, "lr": 0.0009705099672454899, "batch": 32, "val_acc": 0.9538999795913696, "params": 34327, "fitness": 0.05190428479374391, "train_s": 2.5275368690490723, "test_acc": 0.9524999856948853, "infer_us": 3.387904167175293, "evals": 40, "wall_s": 103.43411207199097}
+{"method": "GA (binary)", "seed": 2, "units1": 68, "units2": 33, "lr": 0.0008511380382023768, "batch": 32, "val_acc": 0.9580000042915344, "params": 55997, "fitness": 0.051468384812471256, "train_s": 3.373760938644409, "test_acc": 0.9592000246047974, "infer_us": 4.945802688598633, "evals": 40, "wall_s": 125.43569993972778}
+                test_acc  test_sd      params  fitness  infer_us  evals  wall_min
+method                                                                           
+Baseline 64-64    0.9470   0.0026  55050.0000   0.0627    2.8389    1.0    0.0000
+KT Random         0.9532   0.0052  66487.3333   0.0569    2.6322   40.0    2.5532
+KT Hyperband      0.9523   0.0042  54243.0000   0.0576    3.6768   20.0    1.9483
+KT Bayesian       0.9546   0.0031  66633.3333   0.0563    3.4307   40.0    2.8509
+ES(1+1) 1/5       0.9548   0.0027  52192.3333   0.0530    3.2497   40.0    1.5005
+GA (binary)       0.9608   0.0027  58939.6667   0.0497    3.8407   40.0    2.1831

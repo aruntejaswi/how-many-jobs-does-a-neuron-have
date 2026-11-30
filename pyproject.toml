@@ -1,0 +1,22 @@
+[project]
+name = "nn-interp-labs"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "ipykernel>=7.4.0",
+    "jupyterlab>=4.6.4",
+    "keras-tuner>=1.4.8",
+    "matplotlib>=3.11.2",
+    "nbconvert>=7.17.2",
+    "nbformat>=5.11.1",
+    "numpy>=2.4.6",
+    "pandas>=3.0.6",
+    "pillow>=12.3.0",
+    "scikit-learn>=1.9.1",
+    "scipy>=1.17.1",
+    "tabulate>=0.10.0",
+    "tensorboard>=2.21.0",
+    "tensorflow>=2.21.0",
+    "torch>=2.14.1",
+    "torchvision>=0.29.1",
+]
